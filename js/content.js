@@ -57,7 +57,7 @@
       "how.1.t": "अपनी ज़रूरत बताइए",
       "how.1.d": "क्या चाहिए और किस दिन, चुन लें। फिर WhatsApp पर मैसेज भेजें।",
       "how.2.t": "दाम और खाली जगह पूछें",
-      "how.2.d": "उस दिन कमरा, गाड़ी या सीट मिलेगी या नहीं, और कुल कितने पैसे लगेंगे, पूछ लें।",
+      "how.2.d": "उस दिन कमरा, गाड़ी या सीट मिलेगी या नहीं और कुल कितने पैसे लगेंगे, पूछ लें।",
       "how.3.t": "बुकिंग पक्की कर लें",
       "how.3.d": "पैसे देने से पहले पूछ लें कि कैंसिल करने पर कितने पैसे वापस मिलेंगे।",
 
@@ -116,7 +116,7 @@
       "bk.kind": "इनमें से चुनें",
       "bk.people.stay": "कितने लोग?",
       "bk.people.cab": "कितने लोग?",
-      "bk.people.bike": "कितनी बाइक या स्कूटी?",
+      "bk.people.bike": "कितनी बाइक?",
       "bk.people.bus": "कितनी सीटें?",
       "bk.span.stay": "कितनी रातें?",
       "bk.span.bike": "कितने दिन?",
@@ -132,7 +132,6 @@
       "bk.alt.hint": "दूसरे नंबर पर कॉल चाहिए, तभी लिखें।",
       "bk.send": "WhatsApp खोलें",
       "bk.note": "WhatsApp में मैसेज देख लें, फिर Send दबाएँ।",
-      "bk.nodesk": "अभी बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp खुलेगा, पर किसे भेजना है यह आपको चुनना होगा।",
       "bk.call": "या फ़ोन पर पूछें",
       "err.date": "आज की या आगे की तारीख चुनें।",
       "err.alt": "10 अंकों का मोबाइल नंबर लिखें या खाली छोड़ दें।",
@@ -164,7 +163,7 @@
       "pt.send": "WhatsApp खोलें",
       "err.pname": "कारोबार या मालिक का नाम लिखें।",
 
-      "msg.hello": "नमस्ते, प्रयाग यात्रा से। इसका दाम बताइएगा।",
+      "msg.hello": "नमस्ते। नीचे दी गई तारीख के लिए कुल कितना खर्च आएगा?",
       "msg.ref": "रिक्वेस्ट",
       "msg.service": "सेवा",
       "msg.date": "तारीख",
@@ -180,12 +179,12 @@
       "msg.p.details": "जानकारी",
       "msg.people.stay": "लोग",
       "msg.people.cab": "लोग",
-      "msg.people.bike": "बाइक या स्कूटी",
+      "msg.people.bike": "बाइक",
       "msg.people.bus": "सीट",
       "msg.span.stay": "रात",
       "msg.span.bike": "दिन",
 
-      "kind.stay.any": "कुछ भी चलेगा",
+      "kind.stay.any": "अभी तय नहीं",
       "kind.stay.hotel": "होटल",
       "kind.stay.dharamshala": "धर्मशाला",
       "kind.stay.tent": "टेंट",
@@ -223,6 +222,10 @@
       "foot.call": "फ़ोन",
       "cr.use.station": "प्रयागराज कैसे पहुँचें वाला हिस्सा",
       "alt.station": "प्रयागराज जंक्शन स्टेशन की इमारत",
+      "preview.note": "यह अभी प्रीव्यू है। बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp में आप जिसे चुनेंगे, मैसेज उसी को जाएगा।",
+      "faq.1.a.preview": "यह अभी प्रीव्यू है और बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp में आप जिसे चुनेंगे, मैसेज उसी को जाएगा।",
+      "faq.5.a.preview": "अभी मैसेज उसी को जाता है जिसे आप WhatsApp में चुनते हैं। इस फ़ोन में सिर्फ़ रिक्वेस्ट का नंबर, सेवा, तारीख और गिनती सेव रहती है। नाम, मोबाइल नंबर और आपकी लिखी बात सेव नहीं होती।",
+      "done.copyfail": "मैसेज कॉपी नहीं हुआ। नीचे दिए मैसेज को दबाकर रखें और कॉपी करें।",
       "pv.title": "आपकी जानकारी",
       "pv.back": "वापस साइट पर",
       "cr.title": "तस्वीरों का श्रेय",
@@ -286,7 +289,7 @@
       "how.1.t": "Say what you need",
       "how.1.d": "Choose what you need and the day. Then send the message on WhatsApp.",
       "how.2.t": "Ask about price and availability",
-      "how.2.d": "Ask whether a room, vehicle or seat is free that day and what the full cost is.",
+      "how.2.d": "Ask whether a room, vehicle or seat is available that day and how much it will cost in total.",
       "how.3.t": "Confirm the booking with the operator",
       "how.3.d": "Before you pay, ask how much you get back if you cancel.",
 
@@ -345,7 +348,7 @@
       "bk.kind": "Choose one",
       "bk.people.stay": "How many people?",
       "bk.people.cab": "How many people?",
-      "bk.people.bike": "How many bikes or scooters?",
+      "bk.people.bike": "How many bikes?",
       "bk.people.bus": "How many seats?",
       "bk.span.stay": "How many nights?",
       "bk.span.bike": "How many days?",
@@ -361,7 +364,6 @@
       "bk.alt.hint": "Only if you want the call on a different number.",
       "bk.send": "Open WhatsApp",
       "bk.note": "Check the message in WhatsApp, then press Send.",
-      "bk.nodesk": "The booking desk number is not added yet. WhatsApp will open, but you will have to choose who to send it to.",
       "bk.call": "Or ask by phone",
       "err.date": "Choose today or a later date.",
       "err.alt": "Enter a 10-digit mobile number or leave it empty.",
@@ -393,7 +395,7 @@
       "pt.send": "Open WhatsApp",
       "err.pname": "Enter the business or owner name.",
 
-      "msg.hello": "Hello, from Prayag Yatra. Could you tell me the price?",
+      "msg.hello": "Hello, could you tell me the total price for the date below?",
       "msg.ref": "Request",
       "msg.service": "Service",
       "msg.date": "Date",
@@ -409,7 +411,7 @@
       "msg.p.details": "Details",
       "msg.people.stay": "People",
       "msg.people.cab": "People",
-      "msg.people.bike": "Bikes or scooters",
+      "msg.people.bike": "Bikes",
       "msg.people.bus": "Seats",
       "msg.span.stay": "Nights",
       "msg.span.bike": "Days",
@@ -452,6 +454,10 @@
       "foot.call": "Phone",
       "cr.use.station": "Getting to Prayagraj section",
       "alt.station": "The Prayagraj Junction station building",
+      "preview.note": "This is a preview. No booking desk is connected yet. You choose who receives the message in WhatsApp.",
+      "faq.1.a.preview": "This is a preview and no booking desk is connected yet. Your message goes to whoever you choose in WhatsApp.",
+      "faq.5.a.preview": "For now your message goes to whoever you choose in WhatsApp. This phone keeps only the request number, service, date and count. Your name, mobile number and anything you typed are not saved.",
+      "done.copyfail": "The message couldn't be copied. Press and hold the text below to copy it.",
       "pv.title": "Your information",
       "pv.back": "Back to the site",
       "cr.title": "Photo credits",
@@ -461,12 +467,17 @@
     }
   };
 
-  /* sug: one-tap answers for the "where" question, so nobody has to type. */
+  /* sug: one-tap answers for the "where" question, so nobody has to type.
+   * A service whose answers depend on the kind chosen uses sugByKind instead. */
   var services = [
     { id: "stay", kinds: ["any", "hotel", "dharamshala", "tent"], span: true, people: 2,
       sug: { hi: ["संगम के पास", "स्टेशन के पास", "कहीं भी"], en: ["Near the Sangam", "Near the station", "Anywhere"] } },
     { id: "cab", kinds: ["pickup", "city", "out"], span: false, people: 2,
-      sug: { hi: ["प्रयागराज जंक्शन से संगम", "एयरपोर्ट से संगम"], en: ["Prayagraj Junction to the Sangam", "Airport to the Sangam"] } },
+      sugByKind: {
+        pickup: { hi: ["प्रयागराज जंक्शन से संगम", "एयरपोर्ट से संगम"], en: ["Prayagraj Junction to the Sangam", "Airport to the Sangam"] },
+        city: { hi: ["संगम, हनुमान मंदिर और किला", "आनंद भवन और खुसरो बाग"], en: ["Sangam, Hanuman Mandir and the fort", "Anand Bhawan and Khusro Bagh"] },
+        out: { hi: ["प्रयागराज से वाराणसी", "प्रयागराज से अयोध्या", "प्रयागराज से चित्रकूट"], en: ["Prayagraj to Varanasi", "Prayagraj to Ayodhya", "Prayagraj to Chitrakoot"] }
+      } },
     { id: "bike", kinds: ["scooty", "bike"], span: true, people: 1,
       sug: { hi: ["संगम के पास", "सिविल लाइंस", "स्टेशन के पास"], en: ["Near the Sangam", "Civil Lines", "Near the station"] } },
     { id: "bus", kinds: [], span: false, people: 1,

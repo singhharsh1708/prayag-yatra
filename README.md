@@ -22,9 +22,13 @@ Open `js/config.js` and fill in:
 | `look` | `sangam` (chosen), `mela` or `ota` |
 
 While `whatsapp` is empty the site is a preview: WhatsApp still opens with the
-message written out, but the visitor has to pick the contact, and a yellow
-notice above the button says so. `node tools/sync.mjs --check --live` fails
-until a valid number is set; run it before pointing real visitors at the site.
+message written out, but the visitor has to pick the contact. A yellow notice
+on the request card and above the button says so, the FAQ says so, and the
+pages carry `noindex` so search engines stay away.
+
+After setting the number, run `node tools/sync.mjs`. It switches the pages to
+`index,follow`. `node tools/sync.mjs --check --live` fails until a valid number
+is set; run it before pointing real visitors at the site.
 
 ## Run it
 
@@ -54,8 +58,8 @@ Every word and fact is in `js/content.js`, in Hindi and English. After editing:
     node tools/sync.mjs --check  # fails if a text is missing in either language
 
 `tools/flow-test.mjs` runs the whole site in a browser: the request flow, 24
-phone layouts, typed dates, blocked pop-ups, damaged storage, older browsers
-and the mela dates. The steps to run it are at the top of that file.
+phone layouts with every service, typed dates, pasted numbers, blocked
+pop-ups, damaged storage, older browsers, midnight and the mela dates. The steps to run it are at the top of that file.
 
 ## Where the facts come from
 

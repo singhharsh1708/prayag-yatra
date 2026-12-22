@@ -50,7 +50,7 @@
   function mobileDigits(value) {
     return String(value || "")
       .replace(/[०-९]/g, function (c) { return String(c.charCodeAt(0) - 0x0966); })
-      .replace(/[\s().-]/g, "")
+      .replace(/[\s().\-\u0000-\u001F\u007F\u00A0\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, "")
       .replace(/^(?:\+?91|0)(?=[6-9]\d{9}$)/, "");
   }
 
@@ -96,7 +96,11 @@
   D.services.forEach(function (s) { state.counts[s.id] = { people: s.people, span: 1 }; });
 
   var siteFilled = "";   /* details text the site put in, as opposed to typed by the visitor */
+  var sugPick = -1;      /* which one-tap answer is chosen; kept apart from what the visitor types */
+  var sugDrawn = "";
+  var dateTouched = false;
   var kindsDrawn = "";
+  var opener = null;     /* what had focus before a sheet opened, for browsers without showModal */
   var doneState = null;  /* what the confirmation panel is showing, so it can follow a language switch */
   var seenDay = iso(today());
 
@@ -110,12 +114,29 @@
     return kind && service(svc).kinds.indexOf(kind) !== -1 ? name + " (" + t("kind." + svc + "." + kind) + ")" : name;
   }
 
+  function suggestions() {
+    var svc = service(state.svc);
+    var set = svc.sugByKind ? svc.sugByKind[state.kind] : svc.sug;
+    return set ? set[lang] : [];
+  }
+  /* The site's own pre-fill and one-tap answer belong to one service and kind. */
+  function dropSiteText() {
+    var details = $("#bDetails");
+    if (details && details.value === siteFilled) details.value = "";
+    siteFilled = "";
+    sugPick = -1;
+  }
   function setService(id, kind) {
     var svc = service(id);
-    var details = $("#bDetails");
-    if (svc.id !== state.svc && details && details.value === siteFilled) { details.value = ""; siteFilled = ""; }
+    var nextKind = svc.kinds.indexOf(kind) !== -1 ? kind : (svc.kinds[0] || "");
+    if (svc.id !== state.svc || nextKind !== state.kind) dropSiteText();
     state.svc = svc.id;
-    state.kind = svc.kinds.indexOf(kind) !== -1 ? kind : (svc.kinds[0] || "");
+    state.kind = nextKind;
+  }
+  function detailsText() {
+    var picked = suggestions()[sugPick] || "";
+    var typed = clean($("#bDetails").value);
+    return picked && typed ? picked + ", " + typed : picked || typed;
   }
 
   /* ---------- WhatsApp ---------- */
@@ -156,21 +177,26 @@
 
   /* ---------- Saved requests (this phone only, never name, number or typed text) ---------- */
 
+  function whole(n, limits) { return typeof n === "number" && Math.floor(n) === n && n >= limits[0] && n <= limits[1]; }
+  /* Returns a clean copy with only the seven known fields, or null. */
   function validSaved(r) {
-    if (!r || typeof r !== "object" || !REF_RE.test(r.ref)) return false;
+    if (!r || typeof r !== "object" || typeof r.ref !== "string" || !REF_RE.test(r.ref)) return null;
+    if (typeof r.svc !== "string" || typeof r.date !== "string") return null;
     var d = parse(r.date), svc = service(r.svc);
-    if (!d || svc.id !== r.svc) return false;
-    if (r.kind && svc.kinds.indexOf(r.kind) === -1) return false;
-    if (!(r.people >= 1 && r.people <= LIMITS.people[1]) || !(r.span >= 1 && r.span <= LIMITS.span[1])) return false;
-    if (typeof r.at !== "number" || !isFinite(r.at) || r.at <= 0) return false;
-    return dayDiff(d, today()) <= 1;   /* gone the day after the travel date */
+    if (!d || svc.id !== r.svc) return null;
+    var kind = typeof r.kind === "string" ? r.kind : "";
+    if (kind ? svc.kinds.indexOf(kind) === -1 : svc.kinds.length > 0) return null;
+    if (!whole(r.people, LIMITS.people) || !whole(r.span, LIMITS.span)) return null;
+    if (typeof r.at !== "number" || !(r.at > 0) || isNaN(new Date(r.at).getTime())) return null;
+    if (dayDiff(d, today()) > 0) return null;   /* gone once the travel date has passed */
+    return { ref: r.ref, svc: r.svc, kind: kind, date: r.date, people: r.people, span: r.span, at: r.at };
   }
   function loadSaved() {
     try {
       var raw = localStorage.getItem(KEY_REQ);
       if (raw == null) return [];
       var list = JSON.parse(raw);
-      var good = Array.isArray(list) ? list.filter(validSaved).slice(0, MAX_SAVED) : [];
+      var good = Array.isArray(list) ? list.map(validSaved).filter(Boolean).slice(0, MAX_SAVED) : [];
       if (!Array.isArray(list) || good.length !== list.length) writeSaved(good);
       return good;
     } catch (e) { return []; }
@@ -199,14 +225,45 @@
     if (!dlg) return;
     $$("dialog[open]").forEach(function (d) { if (d !== dlg) closeDlg(d); });
     if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
-    else { dlg.classList.add("is-fallback"); dlg.setAttribute("open", ""); }
+    else if (!dlg.hasAttribute("open")) {
+      opener = doc.activeElement;
+      dlg.classList.add("is-fallback");
+      dlg.setAttribute("open", "");
+      dlg.setAttribute("tabindex", "-1");
+      var back = el("div", "sheet-back");
+      back.addEventListener("click", function () { closeDlg(dlg); });
+      doc.body.insertBefore(back, dlg);
+      dlg.focus();
+    }
     var body = $(".sheet-body", dlg);
     if (body) body.scrollTop = 0;
+  }
+  function focusable(dlg) {
+    return $$("button, [href], input, textarea, summary", dlg).filter(function (n) { return !n.disabled && n.getClientRects().length > 0; });
+  }
+  /* Only reached without showModal: Escape closes, Tab stays inside the sheet. */
+  function fallbackKeys(e) {
+    var dlg = $("dialog.is-fallback[open]");
+    if (!dlg) return;
+    if (e.key === "Escape") { closeDlg(dlg); return; }
+    if (e.key !== "Tab") return;
+    var items = focusable(dlg);
+    if (!items.length) return;
+    var first = items[0], last = items[items.length - 1];
+    if (!dlg.contains(doc.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
   }
   function closeDlg(dlg) {
     if (!dlg) return;
     if (typeof dlg.close === "function") { if (dlg.open) dlg.close(); }
-    else if (dlg.hasAttribute("open")) { dlg.removeAttribute("open"); afterClose(dlg); }
+    else if (dlg.hasAttribute("open")) {
+      dlg.removeAttribute("open");
+      $$(".sheet-back").forEach(function (n) { n.remove(); });
+      afterClose(dlg);
+      if (opener && opener.focus) opener.focus();
+      opener = null;
+    }
   }
 
   /* Whatever the visitor typed is wiped when a sheet closes, so the next person
@@ -215,7 +272,11 @@
     if (dlg.id === "bookDlg") {
       ["#bName", "#bAlt", "#bDetails"].forEach(function (id) { $(id).value = ""; });
       siteFilled = "";
+      sugPick = -1;
       doneState = null;
+      $("#doneText").value = "";
+      $("#doneText").hidden = true;
+      $("#doneCopyFail").hidden = true;
       clearError($("#bDate"), $("#errDate"));
       clearError($("#bAlt"), $("#errAlt"));
       $("#doneAgain").removeAttribute("href");
@@ -227,8 +288,7 @@
       paintSuggestions();
     }
     if (dlg.id === "partnerDlg") {
-      $("#pName").value = "";
-      $("#pDetails").value = "";
+      $("#partnerForm").reset();
       $("#pArea").value = t("pt.area.default");
       clearError($("#pName"), $("#errPName"));
     }
@@ -312,7 +372,12 @@
         var label = el("label", "chip");
         var input = el("input");
         input.type = "radio"; input.name = "kind"; input.value = k;
-        input.addEventListener("change", function () { if (input.checked) state.kind = k; });
+        input.addEventListener("change", function () {
+          if (!input.checked || state.kind === k) return;
+          dropSiteText();
+          state.kind = k;
+          paintSuggestions();
+        });
         label.appendChild(input);
         label.appendChild(el("span", "", t("kind." + state.svc + "." + k)));
         box.appendChild(label);
@@ -321,23 +386,24 @@
     $$('input[name="kind"]', box).forEach(function (r) { r.checked = r.value === state.kind; });
   }
 
-  /* One-tap answers to "where?", so the visitor need not type. */
+  /* One-tap answers to "where?", so the visitor need not type. Tapping one
+   * never touches what the visitor has written in the box. */
   function paintSuggestions() {
-    var box = $("#sugChips"), details = $("#bDetails");
-    if (!box || !details) return;
-    var list = service(state.svc).sug[lang];
-    box.textContent = "";
-    list.forEach(function (text) {
-      var b = el("button", "chip-btn chip-sug", text);
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(details.value === text));
-      b.addEventListener("click", function () {
-        details.value = details.value === text ? "" : text;
-        siteFilled = details.value;
-        paintSuggestions();
+    var box = $("#sugChips");
+    if (!box) return;
+    var list = suggestions();
+    var key = state.svc + "|" + state.kind + "|" + lang;
+    if (sugDrawn !== key) {
+      sugDrawn = key;
+      box.textContent = "";
+      list.forEach(function (text, i) {
+        var b = el("button", "chip-btn chip-sug", text);
+        b.type = "button";
+        b.addEventListener("click", function () { sugPick = sugPick === i ? -1 : i; paintSuggestions(); });
+        box.appendChild(b);
       });
-      box.appendChild(b);
-    });
+    }
+    $$("button", box).forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === sugPick)); });
   }
 
   /* ---------- The request sheet ---------- */
@@ -345,7 +411,7 @@
   function openBook(preset) {
     preset = preset || {};
     if (preset.svc) setService(preset.svc, preset.kind);
-    if (preset.date && parse(preset.date)) state.date = preset.date;
+    if (preset.date && parse(preset.date)) { state.date = preset.date; dateTouched = true; }
     var dlg = $("#bookDlg");
     $("#bookForm").hidden = false;
     $("#bookDone").hidden = true;
@@ -354,6 +420,7 @@
     if (preset.details != null || !dlg.open) {
       $("#bDetails").value = clean(preset.details);
       siteFilled = $("#bDetails").value;
+      sugPick = -1;
     }
     clearError($("#bDate"), $("#errDate"));
     clearError($("#bAlt"), $("#errAlt"));
@@ -396,9 +463,16 @@
       ta.setAttribute("readonly", "");
       $("#bookDlg").appendChild(ta);
       ta.select();
-      try { if (doc.execCommand("copy")) copied(); } catch (e) { /* nothing more to try */ }
+      var done = false;
+      try { done = doc.execCommand("copy"); } catch (e) { done = false; }
       ta.remove();
+      if (done) copied(); else byHand();
       btn.focus();
+    }
+    function byHand() {
+      $("#doneCopyFail").hidden = false;
+      $("#doneText").value = text;
+      $("#doneText").hidden = false;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(copied, oldWay);
     else oldWay();
@@ -426,7 +500,7 @@
     var req = {
       ref: newRef(), svc: state.svc, kind: state.kind, date: state.date,
       people: count("people"), span: count("span"),
-      details: clean($("#bDetails").value), name: clean($("#bName").value), alt: altVal
+      details: detailsText(), name: clean($("#bName").value), alt: altVal
     };
     var text = requestMessage(req);
     var url = waUrl(text);
@@ -435,6 +509,7 @@
 
     ["#bName", "#bAlt", "#bDetails"].forEach(function (id) { $(id).value = ""; });
     siteFilled = "";
+    sugPick = -1;
     showDone({ ref: req.ref, text: text, url: url });
     if (url) openWa(url);
   }
@@ -613,6 +688,7 @@
       });
     });
     $$("[data-contact-box]").forEach(function (box) { box.hidden = rows.length === 0; });
+    $$("[data-needs-contact]").forEach(function (n) { n.hidden = !WA && !PHONE; });
     $$("[data-call-number]").forEach(function (n) { n.textContent = PHONE ? showNumber(PHONE) : ""; });
   }
 
@@ -629,7 +705,7 @@
 
   function applyLang() {
     root.lang = lang;
-    $$("[data-t]").forEach(function (n) { n.textContent = t(n.getAttribute("data-t")); });
+    $$("[data-t]").forEach(function (n) { n.textContent = t((!WA && n.getAttribute("data-tpv")) || n.getAttribute("data-t")); });
     $$("[data-ta]").forEach(function (n) { n.setAttribute("aria-label", t(n.getAttribute("data-ta"))); });
     $$("[data-talt]").forEach(function (n) { n.setAttribute("alt", t(n.getAttribute("data-talt"))); });
     $$(".lang-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang)); });
@@ -669,15 +745,33 @@
     applyLang();
   }
 
-  /* A page left open overnight: move on to the new day. */
+  /* A page left open overnight moves on to the new day. A date the visitor
+   * chose is left alone, even if it is now in the past: sending asks for it again. */
   function wake() {
     var now = iso(today());
     if (now === seenDay) return;
     seenDay = now;
-    if (!state.date || state.date < now) state.date = now;
+    if (!dateTouched) state.date = iso(addDays(today(), 1));
     paintDate();
     renderSnan();
     try { renderMy(); } catch (e) { /* see applyLang */ }
+    var year = $("#year");
+    if (year) year.textContent = today().getFullYear();
+  }
+  function wakeAtMidnight() {
+    var IST = 19800000, DAY = 86400000;
+    var wait = DAY - ((Date.now() + IST) % DAY) + 1000;
+    setTimeout(function () { wake(); wakeAtMidnight(); }, wait);
+  }
+
+  /* Leaving the page (a link, the back button, WhatsApp in this tab): close
+   * every sheet and wipe it, so the browser cannot bring a filled form back. */
+  function wipeSheets() {
+    $$("dialog").forEach(function (dlg) {
+      var wasOpen = dlg.hasAttribute("open");
+      closeDlg(dlg);
+      if (wasOpen || dlg.id === "bookDlg" || dlg.id === "partnerDlg") afterClose(dlg);
+    });
   }
 
   /* ---------- Wiring ---------- */
@@ -706,16 +800,14 @@
 
     $$("#qDate, #bDate").forEach(function (inp) {
       inp.addEventListener("change", function () {
+        dateTouched = true;
         state.date = parse(inp.value) ? inp.value : "";
         paintDate(inp);
       });
     });
     $$("[data-day]").forEach(function (b) {
-      b.addEventListener("click", function () { state.date = iso(addDays(today(), +b.getAttribute("data-day"))); paintDate(); });
+      b.addEventListener("click", function () { dateTouched = true; state.date = iso(addDays(today(), +b.getAttribute("data-day"))); paintDate(); });
     });
-
-    var details = $("#bDetails");
-    if (details) details.addEventListener("input", paintSuggestions);
 
     var quick = $("#request");
     if (quick) quick.addEventListener("submit", function (e) { e.preventDefault(); openBook({}); });
@@ -760,7 +852,10 @@
     }
 
     doc.addEventListener("visibilitychange", function () { if (!doc.hidden) wake(); });
-    window.addEventListener("pageshow", wake);
+    doc.addEventListener("keydown", fallbackKeys);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) wipeSheets(); wake(); });
+    window.addEventListener("pagehide", wipeSheets);
+    wakeAtMidnight();
 
     var year = $("#year");
     if (year) year.textContent = today().getFullYear();

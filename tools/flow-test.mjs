@@ -96,16 +96,18 @@ const savedOne = (over = {}) => JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", k
 
   await page.fill("#bAlt", "+91 98765 43210");
   await page.fill("#bName", "  राम   कुमार ");
-  await page.locator('#kindChips input[value="out"]').check({ force: true });
   await page.locator("#sugChips button").first().click();
-  ok(await page.inputValue("#bDetails") === "प्रयागराज जंक्शन से संगम", "one tap fills the answer");
-  await page.fill("#bDetails", "प्रयागराज से वाराणसी & वापसी #1 100% +2");
+  await page.locator('#kindChips input[value="out"]').check({ force: true });
+  ok((await page.textContent("#sugChips")).includes("प्रयागराज से वाराणसी") && !(await page.textContent("#sugChips")).includes("जंक्शन से संगम") && await page.locator('#sugChips [aria-pressed="true"]').count() === 0, "out-of-city cab offers out-of-city routes, and the local pick is dropped");
+  await page.fill("#bDetails", "& वापसी #1 100% +2");
+  await page.locator("#sugChips button").first().click();
+  ok(await page.inputValue("#bDetails") === "& वापसी #1 100% +2" && await page.getAttribute("#sugChips button", "aria-pressed") === "true", "tapping an answer leaves what was typed alone");
   await send(page);
   const u = await lastUrl(page);
   ok(typeof u === "string" && u.startsWith("https://wa.me/?text="), "opens WhatsApp", String(u).slice(0, 60));
   const msg = decode(u);
   console.log("---- message ----\n" + msg + "\n-----------------");
-  ok(/रिक्वेस्ट: PY-[2-9A-Z]{5}/.test(msg) && msg.includes("सेवा: कैब (शहर से बाहर)") && msg.includes("तारीख: बुधवार, 23 दिसंबर 2026") && msg.includes("लोग: 4") && msg.includes("नाम: राम कुमार") && msg.includes("& वापसी #1 100% +2") && msg.includes("दूसरा नंबर: 9876543210") && !msg.includes("रात"), "message carries exactly what was entered; +91 number kept whole");
+  ok(/रिक्वेस्ट: PY-[2-9A-Z]{5}/.test(msg) && msg.includes("सेवा: कैब (शहर से बाहर)") && msg.includes("तारीख: बुधवार, 23 दिसंबर 2026") && msg.includes("लोग: 4") && msg.includes("नाम: राम कुमार") && msg.includes("ज़रूरत: प्रयागराज से वाराणसी, & वापसी #1 100% +2") && msg.includes("दूसरा नंबर: 9876543210") && !msg.includes("रात"), "message carries exactly what was entered; +91 number kept whole");
   const ref = await page.textContent("#doneRef");
   ok(await page.isVisible("#bookDone") && await page.isHidden("#bookForm") && msg.includes(ref) && await page.getAttribute("#bookDlg", "aria-labelledby") === "doneTitle", "confirmation replaces the form and is announced by its own title");
   ok(await page.getAttribute("#doneAgain", "href") === u, "Open WhatsApp again repeats the same message");
@@ -156,7 +158,7 @@ const savedOne = (over = {}) => JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", k
   ok(await page.inputValue("#bDetails") === "", "a closed cab pre-fill does not show up in a stay request");
   await send(page);
   const stay = decode(await lastUrl(page));
-  ok(stay.includes("सेवा: रुकना (कुछ भी चलेगा)") && stay.includes("रात: 1") && !stay.includes("ज़रूरत") && !stay.includes("नाम:"), "a request with nothing typed still sends, with no empty lines", stay);
+  ok(stay.includes("सेवा: रुकना (अभी तय नहीं)") && stay.includes("रात: 1") && !stay.includes("ज़रूरत") && !stay.includes("नाम:"), "a request with nothing typed still sends, with no empty lines", stay);
   await closeBook(page);
 
   // bathing day and road row
@@ -186,7 +188,33 @@ const savedOne = (over = {}) => JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", k
   await page.waitForTimeout(80);
   const pm = decode(await lastUrl(page));
   ok(pm.includes("Business: Tents") && pm.includes("Name: Sangam Guest House") && pm.includes("Area: Prayagraj"), "partner message built", pm);
-  ok(await page.isVisible("#bookDone") && await page.isHidden("#doneRef") && await page.inputValue("#pName") === "", "partner gets the same recovery panel, and the form is wiped");
+  ok(await page.isVisible("#bookDone") && await page.isHidden("#doneRef") && await page.inputValue("#pName") === "" && await page.locator('input[name="ptype"][value="hotel"]').isChecked(), "partner gets the same recovery panel, and the whole form is wiped");
+
+  // preview honesty
+  await closeBook(page);
+  await page.click('.lang-btn[data-lang="hi"]');
+  ok(await page.isVisible(".request [data-nodesk]") && (await page.textContent(".request [data-nodesk]")).startsWith("यह अभी प्रीव्यू है"), "the request card itself says this is a preview");
+  const faq1 = await page.textContent("#faq details:nth-of-type(1) p"), faq5 = await page.textContent("#faq details:nth-of-type(5) p");
+  ok(!faq1.includes("हमारी बुकिंग डेस्क") && !faq5.includes("हमारी बुकिंग डेस्क") && faq1.includes("प्रीव्यू"), "FAQ does not promise a booking desk that is not connected", faq1);
+  ok(await page.getAttribute('meta[name="robots"]', "content") === "noindex", "preview is kept out of search engines");
+
+  // leaving the page wipes an open form (the back button must not bring it back)
+  await page.locator('.svc [data-ask="stay"]').click();
+  await page.click("#bExtra summary");
+  await page.fill("#bName", "गीता"); await page.fill("#bDetails", "निजी बात");
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await page.waitForTimeout(60);
+  ok(!(await dlgOpen(page, "#bookDlg")) && await page.inputValue("#bName") === "" && await page.inputValue("#bDetails") === "", "leaving the page closes and wipes an open form");
+
+  // copy that fails says so and shows the text
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("no")); document.execCommand = () => false; });
+  await page.locator('.svc [data-ask="bus"]').click();
+  await send(page);
+  await page.click("#doneCopy");
+  await page.waitForTimeout(100);
+  ok(await page.isVisible("#doneCopyFail") && (await page.inputValue("#doneText")).includes("सेवा: बस"), "if copying fails the message is shown to copy by hand");
+  await closeBook(page);
+  ok(await page.inputValue("#doneText") === "" && await page.isHidden("#doneText"), "and that text is wiped on close");
 
   ok(errs.length === 0, "no console errors or security-policy violations", errs.join(" | "));
   await ctx.close();
@@ -208,6 +236,18 @@ const savedOne = (over = {}) => JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", k
   await send(page);
   const u = await lastUrl(page); const msg = decode(u);
   ok(u.startsWith("https://wa.me/919876543210?text=") && msg.includes("Callback number: 9876543210") && msg.includes("Nights: 1") && msg.includes("Service: Stay (No preference)"), "request goes to the desk number; Hindi digits understood", msg);
+  await closeBook(page);
+  ok((await page.textContent("#faq details:nth-of-type(1) p")).includes("booking desk") && await page.isHidden(".request [data-nodesk]"), "with a desk number the FAQ names the desk and the preview label is gone");
+  for (const [typed, want] of [["+91 9 8 7 6 5 4 3 2 1 0", "9876543210"], ["\u202A+91 98765 43210\u202C", "9876543210"], ["98765432101", null], ["919876543210", "9876543210"]]) {
+    await page.click(".request .request-go");
+    await page.click("#bExtra summary");
+    await page.fill("#bAlt", typed);
+    await send(page);
+    const shown = await page.isVisible("#bookDone");
+    const m = shown ? decode(await lastUrl(page)) : "";
+    ok(want ? m.includes("Callback number: " + want) : !shown && await page.isVisible("#errAlt"), "callback number " + JSON.stringify(typed) + (want ? " is understood" : " is refused, not cut to a wrong number"), m);
+    await closeBook(page);
+  }
   ok(errs.length === 0, "no console errors (configured)", errs.join(" | "));
   await ctx.close();
 }
@@ -222,13 +262,22 @@ const savedOne = (over = {}) => JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", k
     await page.evaluate(() => window.scrollTo(0, 2500)); await page.waitForTimeout(250);
     const barRight = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".bar .bar-btn")].filter((b) => !b.hidden).map((b) => b.getBoundingClientRect().right)));
     await page.evaluate(() => window.scrollTo(0, 0));
+    let dateMin = 999;
+    for (const svc of ["stay", "cab", "bike", "bus"]) {
+      await page.locator(`input[name="qsvc"][value="${svc}"]`).check({ force: true });
+      const d = await page.locator("#qDate").boundingBox();
+      dateMin = Math.min(dateMin, d.width);
+      if (await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) > 0) dateMin = 0;
+    }
+    if (dateMin < 150) bad.push(`${width}/${look}/${lang}: hero date only ${Math.round(dateMin)}px wide`);
+    await page.locator('input[name="qsvc"][value="stay"]').check({ force: true });
     await page.click("#openMy"); await page.click('#myDlg [data-ask]');
     const btn = await page.locator('#bookForm button[type="submit"]').boundingBox();
     const pill = await page.isVisible("#openMy");
     if (over > 0 || barRight > width + 0.5 || !btn || btn.y + btn.height > 760 || btn.x < 0 || btn.x + btn.width > width + 0.5 || !pill) bad.push(`${width}/${look}/${lang}: over=${over} barRight=${Math.round(barRight)} btnBottom=${btn && Math.round(btn.y + btn.height)}`);
     await ctx.close();
   }
-  ok(bad.length === 0, "24 phone layouts: no sideways scroll, bar and Open WhatsApp button fully on screen", bad.join(" ; "));
+  ok(bad.length === 0, "24 phone layouts x 4 services: no sideways scroll, date field usable, bar and Open WhatsApp button fully on screen", bad.join(" ; "));
 }
 
 // ---- 4. Desktop keyboard: typing a date ----
@@ -269,7 +318,7 @@ const savedOne = (over = {}) => JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", k
   await ctx.close();
 }
 {
-  const { ctx, page, errs } = await open({ seed: JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", kind: "out", date: "2026-12-28", people: 4, span: 1 }, { ref: "PY-BCDEF", svc: "stay", kind: "any", date: "2026-12-01", people: 2, span: 1, at: 1 }, "junk", { ref: "<b>", svc: "cab", date: "2026-12-28", people: 1, span: 1, at: 5 }]) });
+  const { ctx, page, errs } = await open({ seed: JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", kind: "out", date: "2026-12-28", people: 4, span: 1 }, { ref: "PY-BCDEF", svc: "stay", kind: "any", date: "2026-12-01", people: 2, span: 1, at: 1 }, "junk", { ref: "<b>", svc: "cab", date: "2026-12-28", people: 1, span: 1, at: 5 }, { ref: "PY-CDEFG", svc: "cab", kind: "out", date: "2026-12-28", people: 4, span: 1, at: 1e18 }, { ref: "PY-DEFGH", svc: "cab", kind: "out", date: "2026-12-28", people: "4", span: 1.5, at: 5 }, { ref: "PY-EFGHJ", svc: "stay", kind: "any", date: "2026-12-21", people: 2, span: 1, at: 5 }]) });
   ok(await page.isHidden("#openMy") && errs.length === 0, "damaged, expired and malformed saved entries are dropped without breaking the page", errs.join(" | "));
   await page.click("#request .request-go");
   await send(page);
@@ -289,8 +338,10 @@ const savedOne = (over = {}) => JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", k
   await page.locator('.svc [data-ask="cab"]').click();
   const r = await page.locator("#bookDlg").boundingBox();
   ok(r && r.y >= 0 && r.y + r.height <= 801 && await page.isVisible('#bookForm button[type="submit"]'), "browser without showModal: the sheet is pinned on screen", JSON.stringify(r));
-  await page.click("#bookDlg .sheet-form .x");
-  ok(await page.isHidden("#bookDlg"), "and closes");
+  const behind = await page.evaluate(() => { const b = document.querySelector(".place-cab").getBoundingClientRect(); const hit = document.elementFromPoint(Math.max(5, b.left + 5), Math.min(790, Math.max(5, b.top + 5))); return hit && (hit.className || hit.tagName); });
+  ok(await page.locator(".sheet-back").count() === 1 && await page.evaluate(() => document.querySelector("#bookDlg").contains(document.activeElement)), "it covers the page behind it and takes the keyboard focus", String(behind));
+  await page.keyboard.press("Escape");
+  ok(await page.isHidden("#bookDlg") && await page.locator(".sheet-back").count() === 0 && await page.evaluate(() => document.activeElement.getAttribute("data-ask")) === "cab", "Escape closes it and focus returns to the button that opened it");
   await ctx.close();
 }
 {
@@ -298,6 +349,21 @@ const savedOne = (over = {}) => JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", k
   ok(await page.locator("#creditList .credit").count() === 15, "scripts off: all 15 photo credits are still on the page");
   await page.goto(base, { waitUntil: "networkidle" });
   ok(await page.isVisible(".ns") && (await page.textContent("h1")) === "संगम आ रहे हैं?", "scripts off: the page says so and still reads in Hindi");
+  await ctx.close();
+}
+
+{
+  const many = Array.from({ length: 25 }, (_, i) => ({ ref: "PY-2345" + "23456789ABCDEFGHJKLMNPQRS"[i], svc: "stay", kind: "any", date: i === 0 ? "2026-12-22" : "2026-12-30", people: 2, span: 1, at: Date.parse(NOW), extra: "x" }));
+  const { ctx, page, errs } = await open({ seed: JSON.stringify(many) });
+  await page.click("#openMy");
+  const kept = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+  ok(await page.locator("#myList li").count() === 20 && kept.length === 20 && !("extra" in kept[0]) && kept[0].date === "2026-12-22" && errs.length === 0, "saved list: capped at 20, unknown fields dropped, a request for today is kept", errs.join(" | "));
+  await ctx.close();
+}
+{
+  const { ctx, page, errs } = await open({ init: () => { delete window.IntersectionObserver; } });
+  await page.evaluate(() => window.scrollTo(0, 2500));
+  ok(await page.isVisible(".bar .bar-main") && errs.length === 0, "browser without IntersectionObserver: the phone bar is simply always there", errs.join(" | "));
   await ctx.close();
 }
 
@@ -340,8 +406,19 @@ for (const [now, zone, want, name] of [
 {
   const { ctx, page } = await open({ now: "2026-12-22T23:50:00+05:30" });
   await page.clock.fastForward("00:20:00");
-  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
-  ok((await page.textContent("#melaCount")) === "23 दिन बाकी" && await page.getAttribute("#qDate", "min") === "2026-12-23", "a page left open past midnight moves to the new day", await page.textContent("#melaCount"));
+  await page.waitForTimeout(50);
+  ok((await page.textContent("#melaCount")) === "23 दिन बाकी" && await page.getAttribute("#qDate", "min") === "2026-12-23" && await page.inputValue("#qDate") === "2026-12-24", "a page left open past midnight moves to the new day by itself; the untouched default follows", await page.textContent("#melaCount") + " " + await page.inputValue("#qDate"));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open({ now: "2026-12-22T23:50:00+05:30" });
+  await page.fill("#qDate", "2026-12-22");
+  await page.clock.fastForward("00:20:00");
+  await page.waitForTimeout(50);
+  ok(await page.inputValue("#qDate") === "2026-12-22", "a date the visitor chose is not changed at midnight", await page.inputValue("#qDate"));
+  await page.click("#request .request-go");
+  await send(page);
+  ok(await page.isVisible("#errDate") && (await page.evaluate(() => window.__opened.length)) === 0, "it is asked for again instead of being sent for the wrong day");
   await ctx.close();
 }
 

@@ -32,7 +32,8 @@ for (const s of services) {
   [`svc.${s.id}`, `bk.people.${s.id}`, `msg.people.${s.id}`, `bk.details.${s.id}`, `bk.ask.${s.id}`, `svcs.${s.id}.t`].forEach(need);
   if (s.span) [`bk.span.${s.id}`, `msg.span.${s.id}`].forEach(need);
   for (const kind of s.kinds) need(`kind.${s.id}.${kind}`);
-  if (s.sug.hi.length !== s.sug.en.length) problems.push(`Suggestions for "${s.id}" differ between languages`);
+  const sets = s.sugByKind ? s.kinds.map((k) => s.sugByKind[k]) : [s.sug];
+  if (sets.some((x) => !x || x.hi.length !== x.en.length)) problems.push(`Suggestions for "${s.id}" are missing or differ between languages`);
 }
 for (const p of ["hotel", "tent", "cab", "bike", "bus"]) need(`pt.${p}`);
 
@@ -40,8 +41,9 @@ for (const p of ["hotel", "tent", "cab", "bike", "bus"]) need(`pt.${p}`);
 const useLabel = (c, lang) => t[lang][`cr.use.${c.use}`] || places.find((p) => p.id === c.use)?.[lang].n || t[lang][`svcs.${c.use}.t`];
 for (const c of credits) if (!useLabel(c, "hi") || !useLabel(c, "en")) problems.push(`Photo credit "${c.use}" has no label`);
 
+const deskSet = /^91[6-9]\d{9}$/.test(String(config.whatsapp).replace(/\D/g, ""));
 if (live) {
-  if (!/^91[6-9]\d{9}$/.test(String(config.whatsapp))) problems.push('js/config.js: "whatsapp" must be 91 followed by a 10-digit mobile number before going live');
+  if (!deskSet) problems.push('js/config.js: "whatsapp" must be 91 followed by a 10-digit mobile number before going live');
 }
 if (config.phone && !/^\+91[6-9]\d{9}$/.test(String(config.phone))) problems.push('js/config.js: "phone" should look like +919876543210');
 
@@ -57,13 +59,16 @@ const creditsHtml = credits.map((c) =>
 for (const file of ["index.html", "privacy.html", "credits.html"]) {
   const path = join(rootDir, file);
   const before = readFileSync(path, "utf8");
-  for (const m of before.matchAll(/data-t(?:a|alt)?="([^"]+)"/g)) {
+  for (const m of before.matchAll(/data-t(?:a|alt|pv)?="([^"]+)"/g)) {
     used.add(m[1]);
     if (!(m[1] in t.hi)) problems.push(`${file}: unknown text key "${m[1]}"`);
   }
   let after = before.replace(/(<[a-z0-9]+\b[^>]*\sdata-t="([^"]+)"[^>]*>)([^<]*)(<)/g, (all, open, key, _old, close) =>
     key in t.hi ? open + escape(t.hi[key]) + close : all);
   after = after.replace(/<!--credits-->[\s\S]*?<!--\/credits-->/, `<!--credits-->${creditsHtml}<!--/credits-->`);
+  // Keep search engines away until a real desk number is set.
+  after = after.replace(/<meta name="robots" content="[^"]*">/, `<meta name="robots" content="${deskSet ? "index,follow" : "noindex"}">`);
+  if (!/<meta name="robots" content="/.test(after)) problems.push(`${file}: robots meta tag is missing`);
   if (after !== before) {
     if (check) problems.push(`${file}: text in the HTML is out of date. Run: node tools/sync.mjs`);
     else { writeFileSync(path, after); console.log(`updated ${file}`); }
