@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
 <title>प्रयाग यात्रा | प्रयागराज में होटल, टेंट, कैब, बाइक और बस</title>
 <meta name="description" content="प्रयागराज में होटल, धर्मशाला, टेंट, कैब, बाइक और बस का दाम WhatsApp पर पूछें। Ask for stay and ride prices in Prayagraj, including Magh Mela 2027 bathing days.">
 <meta property="og:type" content="website">
@@ -60,6 +61,7 @@
     <p class="hero-sub" data-t="hero.sub">होटल, धर्मशाला, टेंट, कैब, बाइक या बस चाहिए? दाम WhatsApp पर पूछिए।</p>
 
     <form class="request" id="request" novalidate>
+      <p class="notice notice-preview" data-nodesk hidden data-t="preview.note">यह अभी प्रीव्यू है। बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp में आप जिसे चुनेंगे, मैसेज उसी को जाएगा।</p>
       <h2 class="request-title" id="requestTitle" data-t="card.title">क्या चाहिए?</h2>
       <div class="picker" role="radiogroup" aria-labelledby="requestTitle">
         <label class="tile"><input type="radio" name="qsvc" value="stay" checked><span class="tile-body"><img src="img/svc-stay-sm.webp" width="280" height="210" alt=""><span data-t="svc.stay">रुकना</span></span></label>
@@ -70,7 +72,7 @@
       <div class="request-row">
         <div class="field">
           <label class="lbl" for="qDate" data-t="f.date">कब?</label>
-          <input class="input" type="date" id="qDate">
+          <div class="date-wrap"><input class="input input-date" type="date" id="qDate"></div>
         </div>
         <div class="field">
           <span class="lbl" data-people-label></span>
@@ -142,7 +144,7 @@
     <h2 class="h2" data-t="how.h">दाम कैसे पूछें?</h2>
     <ol class="steps">
       <li class="step-item"><h3 class="h3" data-t="how.1.t">अपनी ज़रूरत बताइए</h3><p data-t="how.1.d">क्या चाहिए और किस दिन, चुन लें। फिर WhatsApp पर मैसेज भेजें।</p></li>
-      <li class="step-item"><h3 class="h3" data-t="how.2.t">दाम और खाली जगह पूछें</h3><p data-t="how.2.d">उस दिन कमरा, गाड़ी या सीट मिलेगी या नहीं, और कुल कितने पैसे लगेंगे, पूछ लें।</p></li>
+      <li class="step-item"><h3 class="h3" data-t="how.2.t">दाम और खाली जगह पूछें</h3><p data-t="how.2.d">उस दिन कमरा, गाड़ी या सीट मिलेगी या नहीं और कुल कितने पैसे लगेंगे, पूछ लें।</p></li>
       <li class="step-item"><h3 class="h3" data-t="how.3.t">बुकिंग पक्की कर लें</h3><p data-t="how.3.d">पैसे देने से पहले पूछ लें कि कैंसिल करने पर कितने पैसे वापस मिलेंगे।</p></li>
     </ol>
   </div>
@@ -210,11 +212,11 @@
 <section class="block" id="faq">
   <div class="wrap wrap-narrow">
     <h2 class="h2" data-t="faq.h">लोग अक्सर पूछते हैं</h2>
-    <details class="qa"><summary data-t="faq.1.q">रिक्वेस्ट भेजने के बाद क्या होता है?</summary><p data-t="faq.1.a">WhatsApp में Send दबाने पर आपका मैसेज हमारी बुकिंग डेस्क को जाता है। दाम और खाली जगह का जवाब मिलने के बाद ही बुकिंग की बात आगे बढ़ाएँ।</p></details>
+    <details class="qa"><summary data-t="faq.1.q">रिक्वेस्ट भेजने के बाद क्या होता है?</summary><p data-t="faq.1.a" data-tpv="faq.1.a.preview">WhatsApp में Send दबाने पर आपका मैसेज हमारी बुकिंग डेस्क को जाता है। दाम और खाली जगह का जवाब मिलने के बाद ही बुकिंग की बात आगे बढ़ाएँ।</p></details>
     <details class="qa"><summary data-t="faq.2.q">क्या पहले पैसे देने होंगे?</summary><p data-t="faq.2.a">यहाँ पैसे नहीं लिए जाते। एडवांस, कैंसिल करने के खर्च और पैसे वापस मिलने की बात पहले पूछ लें।</p></details>
     <details class="qa"><summary data-t="faq.3.q">पैसे देने से पहले क्या जाँचें?</summary><p data-t="faq.3.a">होटल या गाड़ी वाले का नाम, पता और पूरा किराया पूछ लें। बुकिंग की जानकारी लिखकर मँगवा लें।</p></details>
     <details class="qa"><summary data-t="faq.4.q">मेले के दिनों के लिए कब तक रिक्वेस्ट भेजें?</summary><p data-t="faq.4.a">जितना पहले हो सके। स्नान के दिनों में कमरे, टेंट और गाड़ियाँ जल्दी भर जाती हैं।</p></details>
-    <details class="qa"><summary data-t="faq.5.q">मेरी जानकारी कहाँ जाती है?</summary><p data-t="faq.5.a">आपका मैसेज WhatsApp के ज़रिए हमारी बुकिंग डेस्क को जाता है। इस फ़ोन में सिर्फ़ रिक्वेस्ट का नंबर, सेवा, तारीख और गिनती सेव रहती है। नाम, मोबाइल नंबर और आपकी लिखी बात सेव नहीं होती।</p></details>
+    <details class="qa"><summary data-t="faq.5.q">मेरी जानकारी कहाँ जाती है?</summary><p data-t="faq.5.a" data-tpv="faq.5.a.preview">आपका मैसेज WhatsApp के ज़रिए हमारी बुकिंग डेस्क को जाता है। इस फ़ोन में सिर्फ़ रिक्वेस्ट का नंबर, सेवा, तारीख और गिनती सेव रहती है। नाम, मोबाइल नंबर और आपकी लिखी बात सेव नहीं होती।</p></details>
   </div>
 </section>
 
@@ -259,10 +261,10 @@
       <fieldset class="fs">
         <legend class="lbl" data-t="bk.service">क्या चाहिए?</legend>
         <div class="picker picker-sm">
-          <label class="tile"><input type="radio" name="svc" value="stay" checked><span class="tile-body"><img src="img/svc-stay-sm.webp" width="280" height="210" alt="" loading="lazy"><span data-t="svc.stay">रुकना</span></span></label>
-          <label class="tile"><input type="radio" name="svc" value="cab"><span class="tile-body"><img src="img/svc-cab-sm.webp" width="280" height="210" alt="" loading="lazy"><span data-t="svc.cab">कैब</span></span></label>
-          <label class="tile"><input type="radio" name="svc" value="bike"><span class="tile-body"><img src="img/svc-bike-sm.webp" width="280" height="210" alt="" loading="lazy"><span data-t="svc.bike">बाइक</span></span></label>
-          <label class="tile"><input type="radio" name="svc" value="bus"><span class="tile-body"><img src="img/svc-bus-sm.webp" width="280" height="210" alt="" loading="lazy"><span data-t="svc.bus">बस</span></span></label>
+          <label class="tile"><input type="radio" name="svc" value="stay" checked><span class="tile-body"><img src="img/svc-stay-sm.webp" width="280" height="210" alt=""><span data-t="svc.stay">रुकना</span></span></label>
+          <label class="tile"><input type="radio" name="svc" value="cab"><span class="tile-body"><img src="img/svc-cab-sm.webp" width="280" height="210" alt=""><span data-t="svc.cab">कैब</span></span></label>
+          <label class="tile"><input type="radio" name="svc" value="bike"><span class="tile-body"><img src="img/svc-bike-sm.webp" width="280" height="210" alt=""><span data-t="svc.bike">बाइक</span></span></label>
+          <label class="tile"><input type="radio" name="svc" value="bus"><span class="tile-body"><img src="img/svc-bus-sm.webp" width="280" height="210" alt=""><span data-t="svc.bus">बस</span></span></label>
         </div>
       </fieldset>
 
@@ -274,7 +276,7 @@
       <div class="fs">
         <label class="lbl" for="bDate" data-t="f.date">कब?</label>
         <div class="date-row">
-          <input class="input" type="date" id="bDate" aria-describedby="bDateRead errDate">
+          <div class="date-wrap"><input class="input input-date" type="date" id="bDate" aria-describedby="bDateRead errDate"></div>
           <button class="chip-btn" type="button" data-day="0" data-t="f.today">आज</button>
           <button class="chip-btn" type="button" data-day="1" data-t="f.tomorrow">कल</button>
         </div>
@@ -316,7 +318,7 @@
           </div>
           <div class="fs">
             <label class="lbl" for="bAlt" data-t="bk.alt">दूसरा मोबाइल नंबर (ज़रूरी नहीं)</label>
-            <input class="input" id="bAlt" type="tel" inputmode="tel" maxlength="20" autocomplete="off" aria-describedby="hintAlt errAlt">
+            <input class="input" id="bAlt" type="tel" inputmode="tel" autocomplete="off" aria-describedby="hintAlt errAlt">
             <p class="hint" id="hintAlt" data-t="bk.alt.hint">दूसरे नंबर पर कॉल चाहिए, तभी लिखें।</p>
             <p class="err" id="errAlt" hidden></p>
           </div>
@@ -324,7 +326,7 @@
       </details>
     </div>
     <footer class="sheet-foot">
-      <p class="notice" data-nodesk hidden data-t="bk.nodesk">अभी बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp खुलेगा, पर किसे भेजना है यह आपको चुनना होगा।</p>
+      <p class="notice" data-nodesk hidden data-t="preview.note">यह अभी प्रीव्यू है। बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp में आप जिसे चुनेंगे, मैसेज उसी को जाएगा।</p>
       <button class="btn btn-wa" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 19z"/><path d="M9.5 8.5c0 3 2.5 5.5 5.5 5.5"/></svg><span data-t="bk.send">WhatsApp खोलें</span></button>
       <a class="also-call call-link" href="tel:" hidden><span data-t="bk.call">या फ़ोन पर पूछें</span> <span data-call-number></span></a>
       <p class="fine"><span data-t="bk.note">WhatsApp में मैसेज देख लें, फिर Send दबाएँ।</span> <a href="privacy.html" data-keep data-t="foot.privacy">आपकी जानकारी</a></p>
@@ -343,6 +345,8 @@
       <div class="done-actions">
         <a class="btn btn-wa" id="doneAgain" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 19z"/><path d="M9.5 8.5c0 3 2.5 5.5 5.5 5.5"/></svg><span data-t="done.again">WhatsApp फिर खोलें</span></a>
         <button class="btn btn-line" type="button" id="doneCopy"></button>
+        <p class="notice" id="doneCopyFail" hidden data-t="done.copyfail">मैसेज कॉपी नहीं हुआ। नीचे दिए मैसेज को दबाकर रखें और कॉपी करें।</p>
+        <textarea class="input done-text" id="doneText" rows="6" readonly hidden dir="auto"></textarea>
         <a class="also-call call-link" href="tel:" hidden><span data-t="bk.call">या फ़ोन पर पूछें</span> <span data-call-number></span></a>
         <button class="btn btn-line" type="button" data-close data-t="done.ok">ठीक है</button>
       </div>
@@ -356,7 +360,7 @@
     <button class="x" type="button" data-close data-ta="bk.close">&times;</button>
   </header>
   <div class="sheet-body">
-    <p class="notice" data-nodesk hidden data-t="bk.nodesk">अभी बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp खुलेगा, पर किसे भेजना है यह आपको चुनना होगा।</p>
+    <p class="notice" data-nodesk hidden data-t="preview.note">यह अभी प्रीव्यू है। बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp में आप जिसे चुनेंगे, मैसेज उसी को जाएगा।</p>
     <ul class="my-list" id="myList"></ul>
     <p class="empty" id="myEmpty" hidden data-t="my.empty">यहाँ अभी कोई रिक्वेस्ट सेव नहीं है।</p>
     <p class="fine" data-t="my.note">यह सूची सिर्फ़ इसी फ़ोन में रहती है और यात्रा की तारीख निकलने पर अपने आप हट जाती है। मैसेज गया या नहीं, यह WhatsApp में देखें।</p>
@@ -399,7 +403,7 @@
       </div>
     </div>
     <footer class="sheet-foot">
-      <p class="notice" data-nodesk hidden data-t="bk.nodesk">अभी बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp खुलेगा, पर किसे भेजना है यह आपको चुनना होगा।</p>
+      <p class="notice" data-nodesk hidden data-t="preview.note">यह अभी प्रीव्यू है। बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp में आप जिसे चुनेंगे, मैसेज उसी को जाएगा।</p>
       <button class="btn btn-wa" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 19z"/><path d="M9.5 8.5c0 3 2.5 5.5 5.5 5.5"/></svg><span data-t="pt.send">WhatsApp खोलें</span></button>
       <p class="fine"><span data-t="bk.note">WhatsApp में मैसेज देख लें, फिर Send दबाएँ।</span> <a href="privacy.html" data-keep data-t="foot.privacy">आपकी जानकारी</a></p>
     </footer>
