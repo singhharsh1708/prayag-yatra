@@ -222,6 +222,18 @@ a { color: inherit; }
 .input[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
 textarea.input { resize: vertical; min-height: 72px; }
 
+/* Date fields. iPhone Safari gives a date input its own minimum width and
+ * centred text, so it ignores its column and spills over whatever sits next
+ * to it. The native sizing is switched off, and the field lives inside a box
+ * that clips it, so it cannot overlap its neighbour in any browser. */
+.field { min-width: 0; }
+.date-wrap { min-width: 0; overflow: hidden; background: var(--surface); border: 1.5px solid var(--field); border-radius: var(--radius); }
+.date-wrap:focus-within { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--brand); }
+.date-wrap.is-bad { border-color: var(--danger); border-width: 2px; }
+.input-date { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; max-width: 100%; min-height: 47px; margin: 0; border: 0; border-radius: 0; background: transparent; text-align: left; }
+.input-date:focus { outline: none; }
+.input-date::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
+
 /* Service picker: photo tiles, one choice */
 .picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
 .tile { position: relative; display: block; cursor: pointer; }
@@ -522,7 +534,7 @@ textarea.input { resize: vertical; min-height: 72px; }
 
 @media (max-width: 430px) {
   .date-row { grid-template-columns: 1fr 1fr; }
-  .date-row .input { grid-column: 1 / -1; }
+  .date-row .date-wrap { grid-column: 1 / -1; }
   .brand { font-size: 18px; }
   .lang-btn { padding: 4px 8px; }
   /* Call and WhatsApp stack icon over word so all three bar buttons fit a 320px screen. */

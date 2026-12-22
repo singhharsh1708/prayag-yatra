@@ -72,7 +72,7 @@
       <div class="request-row">
         <div class="field">
           <label class="lbl" for="qDate" data-t="f.date">कब?</label>
-          <input class="input" type="date" id="qDate">
+          <div class="date-wrap"><input class="input input-date" type="date" id="qDate"></div>
         </div>
         <div class="field">
           <span class="lbl" data-people-label></span>
@@ -261,10 +261,10 @@
       <fieldset class="fs">
         <legend class="lbl" data-t="bk.service">क्या चाहिए?</legend>
         <div class="picker picker-sm">
-          <label class="tile"><input type="radio" name="svc" value="stay" checked><span class="tile-body"><img src="img/svc-stay-sm.webp" width="280" height="210" alt="" loading="lazy"><span data-t="svc.stay">रुकना</span></span></label>
-          <label class="tile"><input type="radio" name="svc" value="cab"><span class="tile-body"><img src="img/svc-cab-sm.webp" width="280" height="210" alt="" loading="lazy"><span data-t="svc.cab">कैब</span></span></label>
-          <label class="tile"><input type="radio" name="svc" value="bike"><span class="tile-body"><img src="img/svc-bike-sm.webp" width="280" height="210" alt="" loading="lazy"><span data-t="svc.bike">बाइक</span></span></label>
-          <label class="tile"><input type="radio" name="svc" value="bus"><span class="tile-body"><img src="img/svc-bus-sm.webp" width="280" height="210" alt="" loading="lazy"><span data-t="svc.bus">बस</span></span></label>
+          <label class="tile"><input type="radio" name="svc" value="stay" checked><span class="tile-body"><img src="img/svc-stay-sm.webp" width="280" height="210" alt=""><span data-t="svc.stay">रुकना</span></span></label>
+          <label class="tile"><input type="radio" name="svc" value="cab"><span class="tile-body"><img src="img/svc-cab-sm.webp" width="280" height="210" alt=""><span data-t="svc.cab">कैब</span></span></label>
+          <label class="tile"><input type="radio" name="svc" value="bike"><span class="tile-body"><img src="img/svc-bike-sm.webp" width="280" height="210" alt=""><span data-t="svc.bike">बाइक</span></span></label>
+          <label class="tile"><input type="radio" name="svc" value="bus"><span class="tile-body"><img src="img/svc-bus-sm.webp" width="280" height="210" alt=""><span data-t="svc.bus">बस</span></span></label>
         </div>
       </fieldset>
 
@@ -276,7 +276,7 @@
       <div class="fs">
         <label class="lbl" for="bDate" data-t="f.date">कब?</label>
         <div class="date-row">
-          <input class="input" type="date" id="bDate" aria-describedby="bDateRead errDate">
+          <div class="date-wrap"><input class="input input-date" type="date" id="bDate" aria-describedby="bDateRead errDate"></div>
           <button class="chip-btn" type="button" data-day="0" data-t="f.today">आज</button>
           <button class="chip-btn" type="button" data-day="1" data-t="f.tomorrow">कल</button>
         </div>

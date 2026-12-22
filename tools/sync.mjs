@@ -46,6 +46,7 @@ if (live) {
   if (!deskSet) problems.push('js/config.js: "whatsapp" must be 91 followed by a 10-digit mobile number before going live');
 }
 if (config.phone && !/^\+91[6-9]\d{9}$/.test(String(config.phone))) problems.push('js/config.js: "phone" should look like +919876543210');
+if (String(config.whatsapp || "") !== "" && !deskSet) problems.push('js/config.js: "whatsapp" is set but is not 91 followed by a 10-digit mobile number');
 
 const escape = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const used = new Set();

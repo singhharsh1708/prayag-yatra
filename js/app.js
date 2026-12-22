@@ -9,6 +9,7 @@
   var root = doc.documentElement;
 
   var WA = String(C.whatsapp || "").replace(/\D/g, "");
+  if (!/^91[6-9]\d{9}$/.test(WA)) WA = "";   /* anything else is treated as "no desk yet": the site stays a preview */
   var PHONE = String(C.phone || "").replace(/[^\d+]/g, "");
   var KEY_REQ = "prayag-yatra:requests";
   var KEY_LANG = "prayag-yatra:lang";
@@ -298,11 +299,17 @@
     box.textContent = message;
     box.hidden = false;
     input.setAttribute("aria-invalid", "true");
+    markWrap(input, true);
+  }
+  function markWrap(input, bad) {
+    var wrap = input.parentElement;
+    if (wrap && wrap.classList.contains("date-wrap")) wrap.classList.toggle("is-bad", bad);
   }
   function clearError(input, box) {
     box.hidden = true;
     box.textContent = "";
     input.removeAttribute("aria-invalid");
+    markWrap(input, false);
   }
 
   /* ---------- Painting the request controls ---------- */
@@ -751,7 +758,8 @@
     var now = iso(today());
     if (now === seenDay) return;
     seenDay = now;
-    if (!dateTouched) state.date = iso(addDays(today(), 1));
+    var book = $("#bookDlg");
+    if (!dateTouched && !(book && book.hasAttribute("open"))) state.date = iso(addDays(today(), 1));
     paintDate();
     renderSnan();
     try { renderMy(); } catch (e) { /* see applyLang */ }

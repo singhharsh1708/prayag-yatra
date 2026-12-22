@@ -252,6 +252,15 @@ const savedOne = (over = {}) => JSON.stringify([{ ref: "PY-ABCDE", svc: "cab", k
   await ctx.close();
 }
 
+{
+  const { ctx, page } = await open({ config: { whatsapp: "9876543210", phone: "", defaultLang: "hi", look: "sangam" } });
+  await page.click("#request .request-go");
+  const labelled = await page.isVisible("#bookForm [data-nodesk]");
+  await send(page);
+  ok(labelled && (await lastUrl(page)).startsWith("https://wa.me/?text=") && (await page.textContent("#faq details:nth-of-type(1) p")).includes("प्रीव्यू"), "a desk number without the country code is not used; the site stays a labelled preview");
+  await ctx.close();
+}
+
 // ---- 3. Layout never overflows: widths x languages x looks, returning visitor, numbers set ----
 {
   const bad = [];
@@ -408,6 +417,16 @@ for (const [now, zone, want, name] of [
   await page.clock.fastForward("00:20:00");
   await page.waitForTimeout(50);
   ok((await page.textContent("#melaCount")) === "23 दिन बाकी" && await page.getAttribute("#qDate", "min") === "2026-12-23" && await page.inputValue("#qDate") === "2026-12-24", "a page left open past midnight moves to the new day by itself; the untouched default follows", await page.textContent("#melaCount") + " " + await page.inputValue("#qDate"));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open({ now: "2026-12-22T23:58:00+05:30" });
+  await page.click("#request .request-go");
+  await page.clock.fastForward("00:03:00");
+  await page.waitForTimeout(50);
+  const shown = await page.inputValue("#bDate");
+  await send(page);
+  ok(shown === "2026-12-23" && decode(await lastUrl(page)).includes("23 दिसंबर 2026"), "a sheet left open across midnight keeps and sends the date it showed", shown);
   await ctx.close();
 }
 {
