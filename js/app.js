@@ -10,8 +10,12 @@
 
   var WA = String(C.whatsapp || "").replace(/\D/g, "");
   var PHONE = String(C.phone || "").replace(/[^\d+]/g, "");
-  var STORE = "py_requests";
+  var KEY_REQ = "prayag-yatra:requests";
+  var KEY_LANG = "prayag-yatra:lang";
   var MAX_SAVED = 20;
+  var MAX_URL = 6000;
+  var REF_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  var REF_RE = /^PY-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$/;
 
   var lang = root.lang === "en" ? "en" : "hi";
 
@@ -35,17 +39,47 @@
     return s;
   }
 
-  /* ---------- Dates (always local, never UTC) ---------- */
+  /* Text a visitor typed, made safe to put in a message and a link. */
+  function clean(value) {
+    var s = String(value == null ? "" : value);
+    try { encodeURIComponent(s); } catch (e) { s = s.replace(/[\uD800-\uDFFF]/g, ""); }
+    return s.replace(/[\u0000-\u001F\u007F‎‏‪-‮⁦-⁩]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  /* "+91 98765 43210", "09876543210" or Devanagari digits all become 9876543210. */
+  function mobileDigits(value) {
+    return String(value || "")
+      .replace(/[०-९]/g, function (c) { return String(c.charCodeAt(0) - 0x0966); })
+      .replace(/[\s().-]/g, "")
+      .replace(/^(?:\+?91|0)(?=[6-9]\d{9}$)/, "");
+  }
+
+  function showNumber(digits) {
+    var m = /^\+?91(\d{5})(\d{5})$/.exec(digits);
+    return m ? "+91 " + m[1] + " " + m[2] : digits;
+  }
+
+  /* ---------- Dates: calendar days in India, whatever the phone's clock zone ---------- */
 
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function parse(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
-    if (!m) return null;
+    if (!m || +m[1] < 2000) return null;
     var d = new Date(+m[1], +m[2] - 1, +m[3]);
     return d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null;
   }
-  function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function today() {
+    try {
+      var parts = {};
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" })
+        .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+      var d = parse(parts.year + "-" + parts.month + "-" + parts.day);
+      if (d) return d;
+    } catch (e) { /* no time zone data: fall back to the phone's own date */ }
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function dayDiff(a, b) {
     return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
@@ -55,33 +89,53 @@
   }
   function longDate(d) { return fmt(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
 
-  /* ---------- State of the request being written ---------- */
+  /* ---------- The request being written ---------- */
 
   var LIMITS = { people: [1, 60], span: [1, 30] };
-  var state = { svc: "stay", kind: "any", date: iso(addDays(today(), 1)), people: 2, span: 1 };
+  var state = { svc: "stay", kind: "any", date: iso(addDays(today(), 1)), counts: {} };
+  D.services.forEach(function (s) { state.counts[s.id] = { people: s.people, span: 1 }; });
+
+  var siteFilled = "";   /* details text the site put in, as opposed to typed by the visitor */
+  var kindsDrawn = "";
+  var doneState = null;  /* what the confirmation panel is showing, so it can follow a language switch */
+  var seenDay = iso(today());
 
   function service(id) {
     for (var i = 0; i < D.services.length; i++) if (D.services[i].id === id) return D.services[i];
     return D.services[0];
   }
+  function count(key) { return state.counts[state.svc][key]; }
   function serviceLabel(svc, kind) {
     var name = t("svc." + svc);
     return kind && service(svc).kinds.indexOf(kind) !== -1 ? name + " (" + t("kind." + svc + "." + kind) + ")" : name;
   }
 
+  function setService(id, kind) {
+    var svc = service(id);
+    var details = $("#bDetails");
+    if (svc.id !== state.svc && details && details.value === siteFilled) { details.value = ""; siteFilled = ""; }
+    state.svc = svc.id;
+    state.kind = svc.kinds.indexOf(kind) !== -1 ? kind : (svc.kinds[0] || "");
+  }
+
   /* ---------- WhatsApp ---------- */
 
-  function waUrl(text) { return "https://wa.me/" + WA + "?text=" + encodeURIComponent(text); }
+  function waUrl(text) {
+    try {
+      var url = "https://wa.me/" + WA + "?text=" + encodeURIComponent(text);
+      return url.length <= MAX_URL ? url : null;
+    } catch (e) { return null; }
+  }
   function openWa(url) {
-    var w = window.open(url, "_blank");
-    if (w) { try { w.opener = null; } catch (e) { /* cross-origin, already safe */ } }
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+    if (w) { try { w.opener = null; } catch (e2) { /* cross-origin, already safe */ } }
     else location.href = url;
   }
 
   function newRef() {
-    var chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
     var out = "";
-    for (var i = 0; i < 5; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    for (var i = 0; i < 5; i++) out += REF_CHARS.charAt(Math.floor(Math.random() * REF_CHARS.length));
     return "PY-" + out;
   }
 
@@ -95,44 +149,89 @@
     ];
     if (service(r.svc).span) lines.push(t("msg.span." + r.svc) + ": " + r.span);
     if (r.details) lines.push(t("msg.details") + ": " + r.details);
-    lines.push(t("msg.name") + ": " + r.name);
+    if (r.name) lines.push(t("msg.name") + ": " + r.name);
     if (r.alt) lines.push(t("msg.alt") + ": " + r.alt);
     return lines.join("\n");
   }
 
-  /* ---------- Saved requests (this phone only, no name or number) ---------- */
+  /* ---------- Saved requests (this phone only, never name, number or typed text) ---------- */
 
+  function validSaved(r) {
+    if (!r || typeof r !== "object" || !REF_RE.test(r.ref)) return false;
+    var d = parse(r.date), svc = service(r.svc);
+    if (!d || svc.id !== r.svc) return false;
+    if (r.kind && svc.kinds.indexOf(r.kind) === -1) return false;
+    if (!(r.people >= 1 && r.people <= LIMITS.people[1]) || !(r.span >= 1 && r.span <= LIMITS.span[1])) return false;
+    if (typeof r.at !== "number" || !isFinite(r.at) || r.at <= 0) return false;
+    return dayDiff(d, today()) <= 1;   /* gone the day after the travel date */
+  }
   function loadSaved() {
     try {
-      var list = JSON.parse(localStorage.getItem(STORE) || "[]");
-      return Array.isArray(list) ? list.filter(function (r) { return r && r.ref && parse(r.date); }) : [];
+      var raw = localStorage.getItem(KEY_REQ);
+      if (raw == null) return [];
+      var list = JSON.parse(raw);
+      var good = Array.isArray(list) ? list.filter(validSaved).slice(0, MAX_SAVED) : [];
+      if (!Array.isArray(list) || good.length !== list.length) writeSaved(good);
+      return good;
     } catch (e) { return []; }
   }
   function writeSaved(list) {
-    try { localStorage.setItem(STORE, JSON.stringify(list.slice(0, MAX_SAVED))); } catch (e) { /* storage off */ }
+    try {
+      if (list.length) localStorage.setItem(KEY_REQ, JSON.stringify(list.slice(0, MAX_SAVED)));
+      else localStorage.removeItem(KEY_REQ);
+      return true;
+    } catch (e) { return false; }
   }
   function saveRequest(r) {
     var list = loadSaved();
     list.unshift({ ref: r.ref, svc: r.svc, kind: r.kind, date: r.date, people: r.people, span: r.span, at: Date.now() });
     writeSaved(list);
   }
-  function dropOldDemoData() {
-    /* The first version of this page kept names and phone numbers in the browser. */
-    try { localStorage.removeItem("py_demo_bookings"); localStorage.removeItem("py_demo_vendors"); } catch (e) { /* storage off */ }
+  function dropOldData() {
+    /* Earlier versions of this page kept names and phone numbers in the browser. */
+    try { ["py_demo_bookings", "py_demo_vendors", "py_requests", "py_lang"].forEach(function (k) { localStorage.removeItem(k); }); }
+    catch (e) { /* storage off */ }
   }
 
-  /* ---------- Dialog helpers ---------- */
+  /* ---------- Dialogs ---------- */
 
   function openDlg(dlg) {
     if (!dlg) return;
     $$("dialog[open]").forEach(function (d) { if (d !== dlg) closeDlg(d); });
     if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
-    else dlg.setAttribute("open", "");
+    else { dlg.classList.add("is-fallback"); dlg.setAttribute("open", ""); }
+    var body = $(".sheet-body", dlg);
+    if (body) body.scrollTop = 0;
   }
   function closeDlg(dlg) {
     if (!dlg) return;
     if (typeof dlg.close === "function") { if (dlg.open) dlg.close(); }
-    else dlg.removeAttribute("open");
+    else if (dlg.hasAttribute("open")) { dlg.removeAttribute("open"); afterClose(dlg); }
+  }
+
+  /* Whatever the visitor typed is wiped when a sheet closes, so the next person
+   * to pick up the phone does not find it. */
+  function afterClose(dlg) {
+    if (dlg.id === "bookDlg") {
+      ["#bName", "#bAlt", "#bDetails"].forEach(function (id) { $(id).value = ""; });
+      siteFilled = "";
+      doneState = null;
+      clearError($("#bDate"), $("#errDate"));
+      clearError($("#bAlt"), $("#errAlt"));
+      $("#doneAgain").removeAttribute("href");
+      $("#bExtra").open = false;
+      $("#bookForm").hidden = false;
+      $("#bookDone").hidden = true;
+      dlg.setAttribute("aria-labelledby", "bookTitle");
+      paintDone();
+      paintSuggestions();
+    }
+    if (dlg.id === "partnerDlg") {
+      $("#pName").value = "";
+      $("#pDetails").value = "";
+      $("#pArea").value = t("pt.area.default");
+      clearError($("#pName"), $("#errPName"));
+    }
   }
 
   function showError(input, box, message) {
@@ -146,116 +245,206 @@
     input.removeAttribute("aria-invalid");
   }
 
-  /* ---------- Painting the request controls from state ---------- */
+  /* ---------- Painting the request controls ---------- */
 
-  function syncControls() {
+  function paintService() {
     var svc = service(state.svc);
-
     $$('input[name="qsvc"], input[name="svc"]').forEach(function (r) { r.checked = r.value === state.svc; });
 
-    $$("[data-people-label]").forEach(function (n) { n.textContent = t("bk.people." + state.svc); });
-    $$("[data-span-label]").forEach(function (n) { n.textContent = svc.span ? t("bk.span." + state.svc) : ""; });
+    var peopleLabel = t("bk.people." + state.svc);
+    var spanLabel = svc.span ? t("bk.span." + state.svc) : "";
+    $$("[data-people-label]").forEach(function (n) { n.textContent = peopleLabel; });
+    $$("[data-span-label]").forEach(function (n) { n.textContent = spanLabel; });
+    $$(".stepper").forEach(function (s) {
+      var label = s.getAttribute("data-key") === "people" ? peopleLabel : spanLabel;
+      s.setAttribute("aria-label", label);
+      $('[data-step="-1"]', s).setAttribute("aria-label", label + " " + t("bk.less"));
+      $('[data-step="1"]', s).setAttribute("aria-label", label + " " + t("bk.more"));
+    });
     var spanSet = $("#spanSet");
     if (spanSet) spanSet.hidden = !svc.span;
 
+    var details = $("#bDetails");
+    if (details) {
+      $("#bDetailsLbl").textContent = t("bk.ask." + state.svc);
+      details.placeholder = t("bk.details." + state.svc);
+    }
+    paintKinds();
+    paintSuggestions();
+    paintCounts();
+  }
+
+  function paintCounts() {
     ["people", "span"].forEach(function (key) {
-      $$('[data-val="' + key + '"]').forEach(function (n) { n.textContent = state[key]; });
+      $$('[data-val="' + key + '"]').forEach(function (n) { n.textContent = count(key); });
       $$('.stepper[data-key="' + key + '"]').forEach(function (s) {
-        $('[data-step="-1"]', s).disabled = state[key] <= LIMITS[key][0];
-        $('[data-step="1"]', s).disabled = state[key] >= LIMITS[key][1];
+        $('[data-step="-1"]', s).disabled = count(key) <= LIMITS[key][0];
+        $('[data-step="1"]', s).disabled = count(key) >= LIMITS[key][1];
       });
     });
+  }
 
+  /* Never write into the field the visitor is typing in: Chrome restarts its
+   * day/month/year entry on every write and the date comes out wrong. */
+  function paintDate(source) {
     var min = iso(today());
-    $$("#qDate, #bDate").forEach(function (inp) { inp.min = min; inp.value = state.date; });
+    $$("#qDate, #bDate").forEach(function (inp) {
+      if (inp.min !== min) inp.min = min;
+      if (inp !== source && inp.value !== state.date) inp.value = state.date;
+    });
     $$("[data-day]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(state.date === iso(addDays(today(), +b.getAttribute("data-day")))));
     });
-
-    var details = $("#bDetails");
-    if (details) details.placeholder = t("bk.details." + state.svc);
-
-    renderKinds();
+    var read = $("#bDateRead"), d = parse(state.date);
+    if (read) read.textContent = d ? t("bk.dateis", { date: longDate(d) }) : "";
+    if (d && dayDiff(today(), d) >= 0 && $("#errDate")) clearError($("#bDate"), $("#errDate"));
   }
 
-  function renderKinds() {
+  function paintKinds() {
     var set = $("#kindSet"), box = $("#kindChips");
     if (!set || !box) return;
     var kinds = service(state.svc).kinds;
     set.hidden = kinds.length === 0;
+    if (kindsDrawn !== state.svc + "|" + lang) {
+      kindsDrawn = state.svc + "|" + lang;
+      box.textContent = "";
+      kinds.forEach(function (k) {
+        var label = el("label", "chip");
+        var input = el("input");
+        input.type = "radio"; input.name = "kind"; input.value = k;
+        input.addEventListener("change", function () { if (input.checked) state.kind = k; });
+        label.appendChild(input);
+        label.appendChild(el("span", "", t("kind." + state.svc + "." + k)));
+        box.appendChild(label);
+      });
+    }
+    $$('input[name="kind"]', box).forEach(function (r) { r.checked = r.value === state.kind; });
+  }
+
+  /* One-tap answers to "where?", so the visitor need not type. */
+  function paintSuggestions() {
+    var box = $("#sugChips"), details = $("#bDetails");
+    if (!box || !details) return;
+    var list = service(state.svc).sug[lang];
     box.textContent = "";
-    if (kinds.indexOf(state.kind) === -1) state.kind = kinds[0] || "";
-    kinds.forEach(function (k) {
-      var label = el("label", "chip");
-      var input = el("input");
-      input.type = "radio"; input.name = "kind"; input.value = k; input.checked = k === state.kind;
-      input.addEventListener("change", function () { state.kind = k; });
-      label.appendChild(input);
-      label.appendChild(el("span", "", t("kind." + state.svc + "." + k)));
-      box.appendChild(label);
+    list.forEach(function (text) {
+      var b = el("button", "chip-btn chip-sug", text);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(details.value === text));
+      b.addEventListener("click", function () {
+        details.value = details.value === text ? "" : text;
+        siteFilled = details.value;
+        paintSuggestions();
+      });
+      box.appendChild(b);
     });
   }
 
-  /* ---------- Opening the request sheet ---------- */
+  /* ---------- The request sheet ---------- */
 
   function openBook(preset) {
     preset = preset || {};
-    if (preset.svc) { state.svc = service(preset.svc).id; state.kind = preset.kind || service(state.svc).kinds[0] || ""; }
+    if (preset.svc) setService(preset.svc, preset.kind);
     if (preset.date && parse(preset.date)) state.date = preset.date;
-    var form = $("#bookForm"), done = $("#bookDone");
-    form.hidden = false; done.hidden = true;
-    if (preset.details != null) $("#bDetails").value = preset.details;
-    ["Date", "Name", "Alt"].forEach(function (k) { clearError($("#b" + k), $("#err" + k)); });
-    syncControls();
-    openDlg($("#bookDlg"));
+    var dlg = $("#bookDlg");
+    $("#bookForm").hidden = false;
+    $("#bookDone").hidden = true;
+    dlg.setAttribute("aria-labelledby", "bookTitle");
+    doneState = null;
+    if (preset.details != null || !dlg.open) {
+      $("#bDetails").value = clean(preset.details);
+      siteFilled = $("#bDetails").value;
+    }
+    clearError($("#bDate"), $("#errDate"));
+    clearError($("#bAlt"), $("#errAlt"));
+    paintService();
+    paintDate();
+    openDlg(dlg);
+  }
+
+  function showDone(info) {
+    doneState = info;
+    var dlg = $("#bookDlg");
+    paintDone();
+    $("#bookForm").hidden = true;
+    $("#bookDone").hidden = false;
+    dlg.setAttribute("aria-labelledby", "doneTitle");
+    openDlg(dlg);
+    $("#doneTitle").focus();
+  }
+  function paintDone() {
+    var body = $("#doneBody");
+    if (!body) return;
+    $("#doneCopy").textContent = t("done.copy");
+    if (!doneState) { body.textContent = ""; $("#doneRef").textContent = ""; return; }
+    body.textContent = t(doneState.ref ? "done.body" : "done.body.plain");
+    $("#doneRef").textContent = doneState.ref || "";
+    $("#doneRef").hidden = !doneState.ref;
+    var again = $("#doneAgain");
+    again.hidden = !doneState.url;
+    if (doneState.url) again.href = doneState.url; else again.removeAttribute("href");
+    $("#doneNoLink").hidden = !!doneState.url;
+  }
+
+  function copyMessage() {
+    if (!doneState) return;
+    var btn = $("#doneCopy"), text = doneState.text;
+    function copied() { btn.textContent = t("done.copied"); }
+    function oldWay() {
+      var ta = el("textarea", "clip");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      $("#bookDlg").appendChild(ta);
+      ta.select();
+      try { if (doc.execCommand("copy")) copied(); } catch (e) { /* nothing more to try */ }
+      ta.remove();
+      btn.focus();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(copied, oldWay);
+    else oldWay();
   }
 
   function submitBook(e) {
     e.preventDefault();
-    var name = $("#bName"), date = $("#bDate"), alt = $("#bAlt");
-    var errName = $("#errName"), errDate = $("#errDate"), errAlt = $("#errAlt");
+    var date = $("#bDate"), alt = $("#bAlt");
+    var errDate = $("#errDate"), errAlt = $("#errAlt");
     var firstBad = null;
 
     var d = parse(date.value);
     if (!d || dayDiff(today(), d) < 0) { showError(date, errDate, t("err.date")); firstBad = firstBad || date; }
     else { clearError(date, errDate); state.date = date.value; }
 
-    var nameVal = name.value.replace(/\s+/g, " ").trim();
-    if (nameVal.length < 2) { showError(name, errName, t("err.name")); firstBad = firstBad || name; }
-    else clearError(name, errName);
-
-    var altVal = alt.value.replace(/\D/g, "");
-    if (alt.value.trim() !== "" && !/^[6-9]\d{9}$/.test(altVal)) { showError(alt, errAlt, t("err.alt")); firstBad = firstBad || alt; }
-    else clearError(alt, errAlt);
+    var altVal = mobileDigits(alt.value);
+    if (alt.value.trim() !== "" && !/^[6-9]\d{9}$/.test(altVal)) {
+      showError(alt, errAlt, t("err.alt"));
+      $("#bExtra").open = true;
+      firstBad = firstBad || alt;
+    } else clearError(alt, errAlt);
 
     if (firstBad) { firstBad.focus(); return; }
 
     var req = {
       ref: newRef(), svc: state.svc, kind: state.kind, date: state.date,
-      people: state.people, span: state.span,
-      details: $("#bDetails").value.replace(/\s+/g, " ").trim(),
-      name: nameVal, alt: altVal
+      people: count("people"), span: count("span"),
+      details: clean($("#bDetails").value), name: clean($("#bName").value), alt: altVal
     };
-    var url = waUrl(requestMessage(req));
+    var text = requestMessage(req);
+    var url = waUrl(text);
     saveRequest(req);
-    renderMy();
+    try { renderMy(); } catch (err) { /* the list is a convenience; never block the handoff */ }
 
-    $("#doneRef").textContent = req.ref;
-    $("#doneAgain").href = url;
-    $("#bookForm").hidden = true;
-    $("#bookDone").hidden = false;
-    $("#doneTitle").focus();
-
-    name.value = ""; alt.value = ""; $("#bDetails").value = "";
-    openWa(url);
+    ["#bName", "#bAlt", "#bDetails"].forEach(function (id) { $(id).value = ""; });
+    siteFilled = "";
+    showDone({ ref: req.ref, text: text, url: url });
+    if (url) openWa(url);
   }
 
   /* ---------- My requests ---------- */
 
   function renderMy() {
     var list = loadSaved();
-    var open = $("#openMy"), count = $("#myCount"), ul = $("#myList"), empty = $("#myEmpty"), clear = $("#myClear");
-    if (open) { open.hidden = list.length === 0; count.textContent = list.length; }
+    var open = $("#openMy"), count_ = $("#myCount"), ul = $("#myList"), empty = $("#myEmpty"), clear = $("#myClear");
+    if (open) { open.hidden = list.length === 0; count_.textContent = list.length; }
     if (!ul) return;
     ul.textContent = "";
     empty.hidden = list.length !== 0;
@@ -272,7 +461,8 @@
       var btn = el("button", "my-follow", t("my.follow"));
       btn.type = "button";
       btn.addEventListener("click", function () {
-        openWa(waUrl(t("msg.follow", { ref: r.ref, service: serviceLabel(r.svc, r.kind), date: fmt(d, { day: "numeric", month: "long" }) })));
+        var url = waUrl(t("msg.follow", { ref: r.ref, service: serviceLabel(r.svc, r.kind), date: fmt(d, { day: "numeric", month: "long", year: "numeric" }) }));
+        if (url) openWa(url);
       });
       li.appendChild(btn);
       ul.appendChild(li);
@@ -284,31 +474,33 @@
   function submitPartner(e) {
     e.preventDefault();
     var name = $("#pName"), err = $("#errPName");
-    var nameVal = name.value.replace(/\s+/g, " ").trim();
+    var nameVal = clean(name.value);
     if (nameVal.length < 2) { showError(name, err, t("err.pname")); name.focus(); return; }
     clearError(name, err);
     var type = ($('input[name="ptype"]:checked') || {}).value || "hotel";
-    var area = $("#pArea").value.replace(/\s+/g, " ").trim();
-    var details = $("#pDetails").value.replace(/\s+/g, " ").trim();
+    var area = clean($("#pArea").value);
+    var details = clean($("#pDetails").value);
     var lines = [t("msg.partner"), t("msg.p.type") + ": " + t("pt." + type), t("msg.p.name") + ": " + nameVal];
     if (area) lines.push(t("msg.p.area") + ": " + area);
     if (details) lines.push(t("msg.p.details") + ": " + details);
+    var text = lines.join("\n");
+    var url = waUrl(text);
     closeDlg($("#partnerDlg"));
-    name.value = ""; $("#pDetails").value = "";
-    openWa(waUrl(lines.join("\n")));
+    showDone({ ref: "", text: text, url: url });
+    if (url) openWa(url);
   }
 
   /* ---------- Lists drawn from content ---------- */
 
   function renderSnan() {
-    var sec = $("#mela"), ol = $("#snanList"), count = $("#melaCount");
+    var sec = $("#mela"), ol = $("#snanList"), countdown = $("#melaCount");
     if (!sec || !ol) return;
     var now = today(), start = parse(D.mela.start), end = parse(D.mela.end);
     if (dayDiff(end, now) > 0) { sec.hidden = true; return; }
 
     var toGo = dayDiff(now, start);
-    count.hidden = false;
-    count.textContent = toGo > 1 ? t("mela.daysToGo", { n: toGo }) : toGo === 1 ? t("mela.tomorrow") : t("mela.on");
+    countdown.hidden = false;
+    countdown.textContent = toGo > 1 ? t("mela.daysToGo", { n: toGo }) : toGo === 1 ? t("mela.tomorrow") : t("mela.on");
 
     ol.textContent = "";
     D.mela.snan.forEach(function (s) {
@@ -338,7 +530,10 @@
     D.places.forEach(function (p) {
       var a = el("article", "place");
       var img = el("img", "place-img");
-      img.src = p.img; img.width = 800; img.height = 600; img.alt = ""; img.loading = "lazy";
+      img.loading = "lazy";
+      img.sizes = "(max-width: 700px) 46vw, (max-width: 1000px) 31vw, 270px";
+      img.srcset = p.img.replace(".webp", "-400.webp") + " 400w, " + p.img + " 800w";
+      img.src = p.img; img.width = 800; img.height = 600; img.alt = "";
       a.appendChild(img);
       a.appendChild(el("h3", "h3", p[lang].n));
       a.appendChild(el("p", "", p[lang].d));
@@ -379,7 +574,7 @@
     if (!box || !window.PY_CREDITS) return;
     box.textContent = "";
     window.PY_CREDITS.forEach(function (c) {
-      var use = c.use === "hero" || c.use === "mela" ? t("cr.use." + c.use) : null;
+      var use = D.t.en["cr.use." + c.use] ? t("cr.use." + c.use) : null;
       if (!use) {
         var place = D.places.filter(function (p) { return p.id === c.use; })[0];
         use = place ? place[lang].n : t("svcs." + c.use + ".t");
@@ -400,13 +595,42 @@
     });
   }
 
+  /* Who is on the other end: shown only once the owner has filled js/config.js. */
+  function renderContact() {
+    var rows = [];
+    if (C.deskName) rows.push({ text: String(C.deskName) });
+    if (C.hours) rows.push({ text: String(C.hours) });
+    if (WA) rows.push({ label: t("foot.wa"), text: showNumber(WA), href: waUrl(t("msg.general")) });
+    if (PHONE) rows.push({ label: t("foot.call"), text: showNumber(PHONE), href: "tel:" + PHONE });
+    $$("[data-contact]").forEach(function (ul) {
+      ul.textContent = "";
+      rows.forEach(function (r) {
+        var li = el("li");
+        if (r.label) li.appendChild(doc.createTextNode(r.label + ": "));
+        if (r.href) { var a = el("a", "", r.text); a.href = r.href; a.rel = "noopener"; li.appendChild(a); }
+        else li.appendChild(doc.createTextNode(r.text));
+        ul.appendChild(li);
+      });
+    });
+    $$("[data-contact-box]").forEach(function (box) { box.hidden = rows.length === 0; });
+    $$("[data-call-number]").forEach(function (n) { n.textContent = PHONE ? showNumber(PHONE) : ""; });
+  }
+
   /* ---------- Language ---------- */
+
+  function previewParams() {
+    var have = new URLSearchParams(location.search), keep = new URLSearchParams();
+    if (have.has("pick")) keep.set("pick", "1");
+    if (have.has("look")) keep.set("look", root.getAttribute("data-look"));
+    if (have.has("lang")) keep.set("lang", lang);
+    var s = keep.toString();
+    return s ? "?" + s : "";
+  }
 
   function applyLang() {
     root.lang = lang;
     $$("[data-t]").forEach(function (n) { n.textContent = t(n.getAttribute("data-t")); });
     $$("[data-ta]").forEach(function (n) { n.setAttribute("aria-label", t(n.getAttribute("data-ta"))); });
-    $$("[data-tp]").forEach(function (n) { n.setAttribute("placeholder", t(n.getAttribute("data-tp"))); });
     $$("[data-talt]").forEach(function (n) { n.setAttribute("alt", t(n.getAttribute("data-talt"))); });
     $$(".lang-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang)); });
     var titleKey = doc.body.getAttribute("data-title");
@@ -417,20 +641,43 @@
     var pDetails = $("#pDetails");
     if (pDetails) pDetails.placeholder = t("pt.details.ph");
 
-    syncControls();
+    var extra = previewParams();
+    $$("a[data-keep]").forEach(function (a) { a.href = a.getAttribute("href").split("?")[0] + extra; });
+
+    paintService();
+    paintDate();
+    paintDone();
     renderSnan();
     renderPlaces();
     renderRoads();
-    renderMy();
+    try { renderMy(); } catch (e) { /* damaged list: leave the pill hidden */ }
     renderCredits();
-    $$(".wa-link").forEach(function (a) { a.href = waUrl(t("msg.general")); });
+    renderContact();
+    $$(".wa-link").forEach(function (a) { a.href = waUrl(t("msg.general")) || "https://wa.me/" + WA; });
+    pickBar();
   }
 
   function setLang(next) {
     if (next !== "hi" && next !== "en") return;
     lang = next;
-    try { localStorage.setItem("py_lang", lang); } catch (e) { /* storage off */ }
+    try { localStorage.setItem(KEY_LANG, lang); } catch (e) { /* storage off */ }
+    var params = new URLSearchParams(location.search);
+    if (params.has("lang") && window.history && history.replaceState) {
+      params.set("lang", lang);
+      history.replaceState(null, "", location.pathname + "?" + params.toString() + location.hash);
+    }
     applyLang();
+  }
+
+  /* A page left open overnight: move on to the new day. */
+  function wake() {
+    var now = iso(today());
+    if (now === seenDay) return;
+    seenDay = now;
+    if (!state.date || state.date < now) state.date = now;
+    paintDate();
+    renderSnan();
+    try { renderMy(); } catch (e) { /* see applyLang */ }
   }
 
   /* ---------- Wiring ---------- */
@@ -441,9 +688,8 @@
     $$('input[name="qsvc"], input[name="svc"]').forEach(function (r) {
       r.addEventListener("change", function () {
         if (!r.checked) return;
-        state.svc = r.value;
-        state.kind = service(r.value).kinds[0] || "";
-        syncControls();
+        setService(r.value);
+        paintService();
       });
     });
 
@@ -451,19 +697,25 @@
       var key = s.getAttribute("data-key");
       $$("[data-step]", s).forEach(function (b) {
         b.addEventListener("click", function () {
-          var next = state[key] + (+b.getAttribute("data-step"));
-          state[key] = Math.min(LIMITS[key][1], Math.max(LIMITS[key][0], next));
-          syncControls();
+          var next = count(key) + (+b.getAttribute("data-step"));
+          state.counts[state.svc][key] = Math.min(LIMITS[key][1], Math.max(LIMITS[key][0], next));
+          paintCounts();
         });
       });
     });
 
     $$("#qDate, #bDate").forEach(function (inp) {
-      inp.addEventListener("change", function () { if (parse(inp.value)) { state.date = inp.value; syncControls(); } });
+      inp.addEventListener("change", function () {
+        state.date = parse(inp.value) ? inp.value : "";
+        paintDate(inp);
+      });
     });
     $$("[data-day]").forEach(function (b) {
-      b.addEventListener("click", function () { state.date = iso(addDays(today(), +b.getAttribute("data-day"))); syncControls(); });
+      b.addEventListener("click", function () { state.date = iso(addDays(today(), +b.getAttribute("data-day"))); paintDate(); });
     });
+
+    var details = $("#bDetails");
+    if (details) details.addEventListener("input", paintSuggestions);
 
     var quick = $("#request");
     if (quick) quick.addEventListener("submit", function (e) { e.preventDefault(); openBook({}); });
@@ -479,6 +731,8 @@
     if (bookForm) bookForm.addEventListener("submit", submitBook);
     var partnerForm = $("#partnerForm");
     if (partnerForm) partnerForm.addEventListener("submit", submitPartner);
+    var copy = $("#doneCopy");
+    if (copy) copy.addEventListener("click", copyMessage);
 
     $$("#openPartner, #footPartner").forEach(function (b) { b.addEventListener("click", function () { openDlg($("#partnerDlg")); }); });
     var openMy = $("#openMy");
@@ -490,7 +744,7 @@
 
     $$("dialog").forEach(function (dlg) {
       $$("[data-close]", dlg).forEach(function (b) { b.addEventListener("click", function () { closeDlg(dlg); }); });
-      dlg.addEventListener("click", function (e) { if (e.target === dlg) closeDlg(dlg); });
+      dlg.addEventListener("close", function () { afterClose(dlg); });
     });
 
     $$(".call-link").forEach(function (a) { if (PHONE) { a.href = "tel:" + PHONE; a.hidden = false; } });
@@ -501,17 +755,21 @@
     var bar = $(".bar");
     if (bar && quick && "IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
-        bar.setAttribute("data-away", String(entries[0].isIntersecting));
-      }, { threshold: 0.35 }).observe(quick);
+        bar.setAttribute("data-away", String(entries[0].intersectionRatio >= 0.35));
+      }, { threshold: [0, 0.35, 1] }).observe(quick);
     }
 
+    doc.addEventListener("visibilitychange", function () { if (!doc.hidden) wake(); });
+    window.addEventListener("pageshow", wake);
+
     var year = $("#year");
-    if (year) year.textContent = new Date().getFullYear();
+    if (year) year.textContent = today().getFullYear();
   }
 
+  /* Only with ?pick in the address: lets the owner compare the three looks. */
   function pickBar() {
-    var params = new URLSearchParams(location.search);
-    if (!params.has("pick")) return;
+    $$(".pickbar").forEach(function (n) { n.remove(); });
+    if (!new URLSearchParams(location.search).has("pick")) return;
     var looks = [["sangam", "Sangam"], ["mela", "Mela"], ["ota", "Booking blue"]];
     var bar = el("nav", "pickbar");
     bar.setAttribute("aria-label", "Visual direction");
@@ -524,8 +782,7 @@
     doc.body.appendChild(bar);
   }
 
-  dropOldDemoData();
+  dropOldData();
   wire();
   applyLang();
-  pickBar();
 })();

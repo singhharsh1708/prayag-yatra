@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>आपकी जानकारी | प्रयाग यात्रा</title>
-<meta name="theme-color" content="#083a44">
+<meta name="theme-color" content="#073440">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600&family=Mukta:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Rozha+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Rozha+One&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 <script src="js/config.js"></script>
 <script src="js/boot.js"></script>
@@ -16,7 +18,7 @@
 <body data-title="pv.title">
 <header class="top">
   <div class="wrap top-inner">
-    <a class="brand" href="./">
+    <a class="brand" href="./" data-keep>
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-a" d="M3 7c9 0 10 9 26 9"/><path class="mark-b" d="M3 25c9 0 10-9 26-9"/></svg>
       <span data-t="brand">प्रयाग यात्रा</span>
     </a>
@@ -32,14 +34,15 @@
   <div class="wrap wrap-narrow">
     <h1 data-t="pv.title">आपकी जानकारी</h1>
     <div class="page-body">
-      <p data-t="pv.p1">जब आप दाम पूछते हैं, तो आपकी लिखी जानकारी से एक WhatsApp मैसेज बनता है। वह मैसेज आप खुद WhatsApp से भेजते हैं, इसलिए वह सिर्फ़ हमारी बुकिंग टीम तक पहुँचता है।</p>
-      <p data-t="pv.p2">यह साइट खुद आपका नाम या मोबाइल नंबर कहीं सेव नहीं करती और किसी सर्वर पर नहीं भेजती।</p>
-      <p data-t="pv.p3">आपके फ़ोन में सिर्फ़ यह सेव रहता है: रिक्वेस्ट नंबर, सेवा, तारीख, लोगों की संख्या और आपकी चुनी हुई भाषा। मेरी रिक्वेस्ट खोलकर सूची मिटाएँ दबाने से यह हट जाता है।</p>
-      <p data-t="pv.p4">हमारी टीम आपका नाम और नंबर सिर्फ़ आपकी रिक्वेस्ट पूरी करने के लिए इस्तेमाल करती है, और उसे सिर्फ़ उसी होटल या गाड़ी वाले को देती है जिससे आपकी बात चल रही है।</p>
+      <p data-t="pv.p1">फ़ॉर्म से आपका मैसेज तैयार होता है। WhatsApp खोलते ही मैसेज की जानकारी लिंक के ज़रिए WhatsApp को मिलती है।</p>
+      <p data-t="pv.p2">भेजने से पहले मैसेज देख लें। मैसेज भेजने पर सामने वाले को आपका WhatsApp नंबर और नाम भी दिखेगा।</p>
+      <p data-t="pv.p3">इस ब्राउज़र में पिछली 20 रिक्वेस्ट तक सेव रहती हैं: रिक्वेस्ट नंबर, तारीख, सेवा, गिनती और कितने दिन या रात। आपका नाम, मोबाइल नंबर और अलग से लिखी बात सेव नहीं होती।</p>
+      <p data-t="pv.p4">मेरी रिक्वेस्ट में सूची मिटाएँ दबाने से यह सूची हट जाती है। यात्रा की तारीख निकलने के बाद रिक्वेस्ट अपने आप हट जाती है। WhatsApp में भेजे मैसेज इससे नहीं मिटते।</p>
       <p data-t="pv.p5">साइट के अक्षर Google Fonts से आते हैं, इसलिए पेज खुलते समय आपका ब्राउज़र Google से जुड़ता है। साइट की होस्टिंग सेवा, हर वेबसाइट की तरह, IP पते जैसी तकनीकी जानकारी का लॉग रखती है।</p>
       <p data-t="pv.p6">कोई सवाल हो तो हमें WhatsApp या कॉल करें।</p>
+      <ul class="contact-list" data-contact></ul>
     </div>
-    <a class="page-back" href="./" data-t="pv.back">वापस साइट पर</a>
+    <a class="page-back" href="./" data-keep data-t="pv.back">वापस साइट पर</a>
   </div>
 </main>
 <script src="js/content.js"></script>

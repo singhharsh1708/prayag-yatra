@@ -83,19 +83,19 @@
     },
     {
       "use": "stay",
-      "title": "Maha Kumbh Mela 2025 riverside tent camp at sunset, Prayagraj (2025-01-18)",
-      "author": "Gautam Kumar Maurya",
+      "title": "Tent facility for devotees at Kumbh Mela",
+      "author": "आर्या जोशी",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "page": "https://commons.wikimedia.org/wiki/File:Maha_Kumbh_Mela_2025_riverside_tent_camp_at_sunset,_Prayagraj_(2025-01-18).jpg"
+      "page": "https://commons.wikimedia.org/wiki/File:Tent_facility_for_devotees_at_Kumbh_Mela.jpg"
     },
     {
       "use": "cab",
-      "title": "Prayagraj Jn Railway Station",
-      "author": "Apurv013",
-      "license": "CC0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "page": "https://commons.wikimedia.org/wiki/File:Prayagraj_Jn_Railway_Station.jpg"
+      "title": "Maruti Suzuki Dzire VXi VVT - Subcompact Car - Kolkata 2018-01-17 7574",
+      "author": "Biswarup Ganguly",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Maruti_Suzuki_Dzire_VXi_VVT_-_Subcompact_Car_-_Kolkata_2018-01-17_7574.JPG"
     },
     {
       "use": "bike",
@@ -112,6 +112,14 @@
       "license": "CC0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:UPSRTC_bus_(Uttar_Pradesh_State_Road_Transport_Corporation)_UP_78_JT_8726.jpg"
+    },
+    {
+      "use": "station",
+      "title": "Prayagraj Jn Railway Station",
+      "author": "Apurv013",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Prayagraj_Jn_Railway_Station.jpg"
     }
   ];
 })(typeof window !== "undefined" ? window : globalThis);

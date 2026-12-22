@@ -11,12 +11,23 @@
 
   var lang = params.get("lang");
   if (langs.indexOf(lang) === -1) {
-    try { lang = localStorage.getItem("py_lang"); } catch (e) { lang = null; }
+    try { lang = localStorage.getItem("prayag-yatra:lang"); } catch (e) { lang = null; }
   }
   if (langs.indexOf(lang) === -1) lang = langs.indexOf(cfg.defaultLang) === -1 ? "hi" : cfg.defaultLang;
 
   var root = document.documentElement;
   root.setAttribute("data-look", look);
   root.setAttribute("lang", lang);
-  root.className += " js";
+
+  /* The page links only the Sangam typefaces. The other two looks fetch theirs here. */
+  var fonts = {
+    mela: "family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600",
+    ota: "family=Poppins:wght@400;500;600;700"
+  };
+  if (fonts[look]) {
+    var link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?" + fonts[look] + "&display=swap";
+    document.head.appendChild(link);
+  }
 })();

@@ -3,18 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>प्रयाग यात्रा | प्रयागराज में होटल, टेंट, कैब, बाइक और बस</title>
 <meta name="description" content="प्रयागराज में होटल, धर्मशाला, टेंट, कैब, बाइक और बस का दाम WhatsApp पर पूछें। Ask for stay and ride prices in Prayagraj, including Magh Mela 2027 bathing days.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://singhharsh1708.github.io/prayag-yatra/">
 <meta property="og:title" content="प्रयाग यात्रा | Prayag Yatra">
-<meta property="og:description" content="प्रयागराज में रुकने और घूमने का इंतज़ाम। Stay and rides in Prayagraj, on WhatsApp.">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:description" content="प्रयागराज में रुकने और घूमने का दाम WhatsApp पर पूछें। Ask for stay and ride prices in Prayagraj.">
+<meta property="og:image" content="https://singhharsh1708.github.io/prayag-yatra/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#083a44">
+<meta name="theme-color" content="#073440">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600&family=Mukta:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Rozha+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Rozha+One&display=swap">
 <link rel="preload" as="image" href="img/hero-1920.webp" media="(min-width: 701px)">
 <link rel="preload" as="image" href="img/hero-960.webp" media="(max-width: 700px)">
 <link rel="stylesheet" href="css/styles.css">
@@ -23,6 +28,7 @@
 </head>
 <body>
 <a class="skip" href="#request" data-t="skip">सीधे रिक्वेस्ट फ़ॉर्म पर जाएँ</a>
+<noscript><p class="ns">यह पेज चलाने के लिए ब्राउज़र में JavaScript चालू करें। Turn on JavaScript in your browser to use this page.</p></noscript>
 
 <header class="top">
   <div class="wrap top-inner">
@@ -31,13 +37,13 @@
       <span data-t="brand">प्रयाग यात्रा</span>
     </a>
     <div class="top-actions">
-      <button class="pill my-open" id="openMy" type="button" hidden><span data-t="nav.my">मेरी रिक्वेस्ट</span> <span class="pill-count" id="myCount"></span></button>
       <a class="pill call-link" href="tel:" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5.9 5.9l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.2 2 2 0 0 1 6.6 3z"/></svg><span data-t="nav.call">कॉल करें</span></a>
       <div class="lang" role="group" data-ta="nav.lang">
         <button class="lang-btn" type="button" data-lang="hi" lang="hi">हिंदी</button>
         <button class="lang-btn" type="button" data-lang="en" lang="en">English</button>
       </div>
     </div>
+    <button class="pill my-open" id="openMy" type="button" hidden><span data-t="nav.my">मेरी रिक्वेस्ट</span> <span class="pill-count" id="myCount"></span></button>
   </div>
 </header>
 
@@ -50,9 +56,8 @@
   </picture>
   <div class="hero-scrim"></div>
   <div class="wrap hero-inner">
-    <h1 class="hero-title" data-t="hero.h1">संगम आ रहे हैं? रुकने और घूमने का इंतज़ाम यहाँ से</h1>
-    <p class="hero-sub hero-sub-long" data-t="hero.sub">होटल, धर्मशाला, टेंट, कैब, बाइक या बस। अपनी ज़रूरत भेजिए, दाम और उपलब्धता की पक्की जानकारी WhatsApp या कॉल पर मिलेगी।</p>
-    <p class="hero-sub hero-sub-short" data-t="hero.short">होटल, धर्मशाला, टेंट, कैब, बाइक या बस का दाम WhatsApp पर पूछें।</p>
+    <h1 class="hero-title" data-t="hero.h1">संगम आ रहे हैं?</h1>
+    <p class="hero-sub" data-t="hero.sub">होटल, धर्मशाला, टेंट, कैब, बाइक या बस चाहिए? दाम WhatsApp पर पूछिए।</p>
 
     <form class="request" id="request" novalidate>
       <h2 class="request-title" id="requestTitle" data-t="card.title">क्या चाहिए?</h2>
@@ -69,22 +74,23 @@
         </div>
         <div class="field">
           <span class="lbl" data-people-label></span>
-          <div class="stepper" data-key="people">
-            <button class="step" type="button" data-step="-1" data-ta="bk.less">&minus;</button>
+          <div class="stepper" role="group" data-key="people">
+            <button class="step" type="button" data-step="-1">&minus;</button>
             <output class="step-val" data-val="people">2</output>
-            <button class="step" type="button" data-step="1" data-ta="bk.more">+</button>
+            <button class="step" type="button" data-step="1">+</button>
           </div>
         </div>
         <button class="btn btn-accent request-go" type="submit" data-t="cta.price">दाम पूछें</button>
       </div>
+      <a class="also-call call-link" href="tel:" hidden><span data-t="bk.call">या फ़ोन पर पूछें</span> <span data-call-number></span></a>
     </form>
   </div>
 </section>
 
 <section class="trust" aria-label="Prayag Yatra">
   <div class="wrap trust-inner">
-    <div class="trust-item"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><strong data-t="trust.pay.t">इस साइट पर कोई पेमेंट नहीं</strong><span data-t="trust.pay.d">दाम पक्का होने के बाद ही सीधे होटल या गाड़ी वाले को दें।</span></div></div>
-    <div class="trust-item"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><strong data-t="trust.wa.t">WhatsApp या कॉल, जो आसान लगे</strong><span data-t="trust.wa.d">न कोई अकाउंट बनाना है, न ऐप डालना है।</span></div></div>
+    <div class="trust-item"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><strong data-t="trust.pay.t">इस साइट पर कोई पेमेंट नहीं</strong><span data-t="trust.pay.d">यहाँ सिर्फ़ दाम पूछते हैं। पैसे देने से पहले कुल किराया और शर्तें जान लें।</span></div></div>
+    <div class="trust-item"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><strong data-t="trust.wa.t">बात सीधे WhatsApp पर</strong><span data-t="trust.wa.d">इस साइट पर अकाउंट नहीं बनाना है।</span></div></div>
     <div class="trust-item"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><strong data-t="trust.lang.t">हिंदी और English, दोनों में</strong><span data-t="trust.lang.d">जिस भाषा में आसान लगे, उसी में पूछिए।</span></div></div>
   </div>
 </section>
@@ -96,11 +102,11 @@
       <h2 class="mela-title" data-t="mela.title">माघ मेला 2027</h2>
       <p class="mela-range" data-t="mela.range">15 जनवरी से 6 मार्च</p>
       <p class="mela-count" id="melaCount" hidden></p>
-      <p class="mela-sub" data-t="mela.sub">स्नान के दिनों पर भीड़ सबसे ज़्यादा होती है। रुकने और गाड़ी की रिक्वेस्ट पहले भेज दें।</p>
-      <p class="mela-note" data-t="mela.note">तारीखें UP Tourism की सूची और पंचांग के हिसाब से हैं। आने से पहले प्रशासन की घोषणा से एक बार मिला लें।</p>
+      <p class="mela-sub" data-t="mela.sub">स्नान वाले दिन भीड़ ज़्यादा रहती है। कमरा या गाड़ी चाहिए तो पहले ही पूछ लें।</p>
+      <p class="mela-note" data-t="mela.note">मेले की तारीखें यूपी पर्यटन की सूची से हैं। स्नान की तारीखें पंचांग से ली गई हैं। निकलने से पहले प्रशासन की सूचना देख लें।</p>
     </div>
     <div class="mela-days">
-      <p class="mela-pick" data-t="mela.pick">जिस दिन आना है, वह दिन दबाएँ</p>
+      <p class="mela-pick" data-t="mela.pick">जिस दिन आना है, वह तारीख चुनें।</p>
       <ol class="snan" id="snanList"></ol>
     </div>
   </div>
@@ -109,23 +115,23 @@
 <section class="block" id="services">
   <div class="wrap">
     <h2 class="h2" data-t="svcs.h">एक जगह से चारों इंतज़ाम</h2>
-    <p class="lede" data-t="svcs.sub">जो चाहिए वह चुनिए। दाम हम पूछकर बताते हैं।</p>
+    <p class="lede" data-t="svcs.sub">अपनी ज़रूरत चुनें और दाम पूछें।</p>
     <div class="svc-grid">
       <article class="svc">
-        <img class="svc-img" src="img/svc-stay.webp" width="800" height="600" alt="" loading="lazy">
-        <div class="svc-body"><h3 class="h3" id="svcStay" data-t="svcs.stay.t">होटल, धर्मशाला और टेंट</h3><p data-t="svcs.stay.d">बजट और जगह बताइए: संगम के पास या स्टेशन के पास, जैसा चाहें।</p><button class="btn btn-line" type="button" data-ask="stay" aria-describedby="svcStay" data-t="cta.price">दाम पूछें</button></div>
+        <img class="svc-img" src="img/svc-stay.webp" srcset="img/svc-stay-400.webp 400w, img/svc-stay.webp 800w" sizes="(max-width: 1000px) 46vw, 270px" width="800" height="600" alt="" loading="lazy">
+        <div class="svc-body"><h3 class="h3" id="svcStay" data-t="svcs.stay.t">होटल, धर्मशाला और टेंट</h3><p data-t="svcs.stay.d">संगम के पास रुकना है या स्टेशन के पास? अपना बजट भी बता दें।</p><button class="btn btn-line" type="button" data-ask="stay" aria-describedby="svcStay" data-t="cta.price">दाम पूछें</button></div>
       </article>
       <article class="svc">
-        <img class="svc-img" src="img/svc-cab.webp" width="800" height="600" alt="" loading="lazy">
+        <img class="svc-img" src="img/svc-cab.webp" srcset="img/svc-cab-400.webp 400w, img/svc-cab.webp 800w" sizes="(max-width: 1000px) 46vw, 270px" width="800" height="600" alt="" loading="lazy">
         <div class="svc-body"><h3 class="h3" id="svcCab" data-t="svcs.cab.t">कैब और टैक्सी</h3><p data-t="svcs.cab.d">स्टेशन या एयरपोर्ट से लेना, शहर घूमना, या वाराणसी, अयोध्या और चित्रकूट जाना।</p><button class="btn btn-line" type="button" data-ask="cab" aria-describedby="svcCab" data-t="cta.price">दाम पूछें</button></div>
       </article>
       <article class="svc">
-        <img class="svc-img" src="img/svc-bike.webp" width="800" height="600" alt="" loading="lazy">
+        <img class="svc-img" src="img/svc-bike.webp" srcset="img/svc-bike-400.webp 400w, img/svc-bike.webp 800w" sizes="(max-width: 1000px) 46vw, 270px" width="800" height="600" alt="" loading="lazy">
         <div class="svc-body"><h3 class="h3" id="svcBike" data-t="svcs.bike.t">बाइक और स्कूटी किराए पर</h3><p data-t="svcs.bike.d">शहर में अपनी मर्ज़ी से घूमिए। ड्राइविंग लाइसेंस साथ रखें।</p><button class="btn btn-line" type="button" data-ask="bike" aria-describedby="svcBike" data-t="cta.price">दाम पूछें</button></div>
       </article>
       <article class="svc">
-        <img class="svc-img" src="img/svc-bus.webp" width="800" height="600" alt="" loading="lazy">
-        <div class="svc-body"><h3 class="h3" id="svcBus" data-t="svcs.bus.t">बस टिकट</h3><p data-t="svcs.bus.d">कहाँ से कहाँ जाना है और कितनी सीट चाहिए, बता दीजिए।</p><button class="btn btn-line" type="button" data-ask="bus" aria-describedby="svcBus" data-t="cta.price">दाम पूछें</button></div>
+        <img class="svc-img" src="img/svc-bus.webp" srcset="img/svc-bus-400.webp 400w, img/svc-bus.webp 800w" sizes="(max-width: 1000px) 46vw, 270px" width="800" height="600" alt="" loading="lazy">
+        <div class="svc-body"><h3 class="h3" id="svcBus" data-t="svcs.bus.t">बस टिकट</h3><p data-t="svcs.bus.d">कहाँ से कहाँ जाना है और कितनी सीटें चाहिए, बता दें।</p><button class="btn btn-line" type="button" data-ask="bus" aria-describedby="svcBus" data-t="cta.price">दाम पूछें</button></div>
       </article>
     </div>
   </div>
@@ -133,11 +139,11 @@
 
 <section class="block block-tint" id="how">
   <div class="wrap">
-    <h2 class="h2" data-t="how.h">रिक्वेस्ट कैसे चलती है</h2>
+    <h2 class="h2" data-t="how.h">दाम कैसे पूछें?</h2>
     <ol class="steps">
-      <li class="step-item"><h3 class="h3" data-t="how.1.t">ज़रूरत भेजिए</h3><p data-t="how.1.d">सेवा, तारीख और लोग चुनें, फिर WhatsApp पर भेज दें।</p></li>
-      <li class="step-item"><h3 class="h3" data-t="how.2.t">दाम और जगह पक्की होती है</h3><p data-t="how.2.d">हमारी टीम या सेवा देने वाला WhatsApp या कॉल पर बताता है।</p></li>
-      <li class="step-item"><h3 class="h3" data-t="how.3.t">आप हाँ कहें, तभी बुकिंग</h3><p data-t="how.3.d">पैसे देने से पहले शर्तें और कैंसिल करने का नियम पूछ लें।</p></li>
+      <li class="step-item"><h3 class="h3" data-t="how.1.t">अपनी ज़रूरत बताइए</h3><p data-t="how.1.d">क्या चाहिए और किस दिन, चुन लें। फिर WhatsApp पर मैसेज भेजें।</p></li>
+      <li class="step-item"><h3 class="h3" data-t="how.2.t">दाम और खाली जगह पूछें</h3><p data-t="how.2.d">उस दिन कमरा, गाड़ी या सीट मिलेगी या नहीं, और कुल कितने पैसे लगेंगे, पूछ लें।</p></li>
+      <li class="step-item"><h3 class="h3" data-t="how.3.t">बुकिंग पक्की कर लें</h3><p data-t="how.3.d">पैसे देने से पहले पूछ लें कि कैंसिल करने पर कितने पैसे वापस मिलेंगे।</p></li>
     </ol>
   </div>
 </section>
@@ -155,9 +161,10 @@
     <h2 class="h2" data-t="reach.h">प्रयागराज कैसे पहुँचें</h2>
     <div class="reach">
       <div class="reach-ways">
+        <img class="reach-img" src="img/reach-station.webp" srcset="img/reach-station-400.webp 400w, img/reach-station.webp 800w" sizes="(max-width: 1000px) 92vw, 520px" width="800" height="600" alt="" data-talt="alt.station" loading="lazy">
         <div class="way">
           <svg class="way-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4M9.5 14h.01M14.5 14h.01"/></svg>
-          <div><h3 class="h3" data-t="reach.train.t">ट्रेन से</h3><p data-t="reach.train.d">मुख्य स्टेशन प्रयागराज जंक्शन है। प्रयागराज छिवकी, प्रयागराज रामबाग, प्रयागराज संगम, प्रयाग जंक्शन, नैनी और सूबेदारगंज भी शहर के स्टेशन हैं, इसलिए टिकट पर स्टेशन का नाम ज़रूर देखें।</p></div>
+          <div><h3 class="h3" data-t="reach.train.t">ट्रेन से</h3><p data-t="reach.train.d">टिकट पर स्टेशन का पूरा नाम देख लें। प्रयागराज जंक्शन और प्रयाग जंक्शन अलग स्टेशन हैं। शहर में छिवकी, रामबाग, प्रयागराज संगम, नैनी और सूबेदारगंज स्टेशन भी हैं।</p></div>
         </div>
         <div class="way">
           <svg class="way-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5l18-5.5-5 6.5 1 5.5-3-4-4 2 1-3.5z"/></svg>
@@ -171,7 +178,7 @@
       <div class="roads">
         <h3 class="h3" data-t="reach.road.t">सड़क से दूरी</h3>
         <ul class="road-list" id="roadList"></ul>
-        <p class="fine" data-t="reach.src">दूरी UP Tourism के अनुसार। विंध्याचल की दूरी अलग-अलग जगह 70 से 85 किमी लिखी मिलती है।</p>
+        <p class="fine" data-t="reach.src">सड़क की दूरी लगभग है और रास्ते के हिसाब से बदल सकती है। स्रोत: यूपी पर्यटन।</p>
       </div>
     </div>
   </div>
@@ -180,10 +187,10 @@
 <section class="block" id="help">
   <div class="wrap">
     <h2 class="h2" data-t="help.h">काम के नंबर</h2>
-    <p class="lede" data-t="help.sub">नंबर दबाते ही कॉल लग जाएगी।</p>
+    <p class="lede" data-t="help.sub">कॉल करने के लिए नंबर दबाएँ।</p>
     <div class="help-grid">
-      <a class="help" href="tel:112"><strong>112</strong><span data-t="help.112">पुलिस, आग, एम्बुलेंस</span></a>
-      <a class="help" href="tel:1090"><strong>1090</strong><span data-t="help.1090">महिला हेल्पलाइन</span></a>
+      <a class="help" href="tel:112"><strong>112</strong><span data-t="help.112">पुलिस, फायर ब्रिगेड, एम्बुलेंस</span></a>
+      <a class="help" href="tel:1090"><strong>1090</strong><span data-t="help.1090">यूपी महिला हेल्पलाइन</span></a>
       <a class="help" href="tel:139"><strong>139</strong><span data-t="help.139">रेलवे पूछताछ</span></a>
       <a class="help" href="tel:1363"><strong>1363</strong><span data-t="help.1363">टूरिस्ट हेल्पलाइन, 24 घंटे</span></a>
     </div>
@@ -194,7 +201,7 @@
   <div class="wrap partner-inner">
     <div>
       <h2 class="partner-title" data-t="partner.h">होटल, धर्मशाला, टेंट या गाड़ी चलाते हैं?</h2>
-      <p class="partner-sub" data-t="partner.sub">अपनी जानकारी भेजिए। कागज़ देखने के बाद हम आपको सूची में जोड़ते हैं।</p>
+      <p class="partner-sub" data-t="partner.sub">अपना नाम, काम और इलाका WhatsApp पर भेजें।</p>
     </div>
     <button class="btn btn-accent" type="button" id="openPartner" data-t="partner.cta">पार्टनर बनने की जानकारी भेजें</button>
   </div>
@@ -203,11 +210,11 @@
 <section class="block" id="faq">
   <div class="wrap wrap-narrow">
     <h2 class="h2" data-t="faq.h">लोग अक्सर पूछते हैं</h2>
-    <details class="qa"><summary data-t="faq.1.q">रिक्वेस्ट भेजने के बाद क्या होता है?</summary><p data-t="faq.1.a">आपका मैसेज हमारी बुकिंग टीम के WhatsApp पर पहुँचता है। टीम या सेवा देने वाला दाम और उपलब्धता बताता है। आपके हाँ कहने से पहले कुछ भी बुक नहीं होता।</p></details>
-    <details class="qa"><summary data-t="faq.2.q">क्या पहले पैसे देने होंगे?</summary><p data-t="faq.2.a">इस साइट पर कोई पेमेंट नहीं लिया जाता। एडवांस लगेगा या नहीं, यह होटल या गाड़ी वाले पर निर्भर है। पैसे देने से पहले शर्तें और कैंसिल करने का नियम पूछ लें।</p></details>
-    <details class="qa"><summary data-t="faq.3.q">क्या होटल और गाड़ी वाले जाँचे हुए हैं?</summary><p data-t="faq.3.a">किसी को सूची में जोड़ने से पहले हम उनके पहचान और कारोबार के कागज़ देखते हैं। फिर भी कमरा या गाड़ी खुद देख लें, तभी पैसे दें।</p></details>
+    <details class="qa"><summary data-t="faq.1.q">रिक्वेस्ट भेजने के बाद क्या होता है?</summary><p data-t="faq.1.a">WhatsApp में Send दबाने पर आपका मैसेज हमारी बुकिंग डेस्क को जाता है। दाम और खाली जगह का जवाब मिलने के बाद ही बुकिंग की बात आगे बढ़ाएँ।</p></details>
+    <details class="qa"><summary data-t="faq.2.q">क्या पहले पैसे देने होंगे?</summary><p data-t="faq.2.a">यहाँ पैसे नहीं लिए जाते। एडवांस, कैंसिल करने के खर्च और पैसे वापस मिलने की बात पहले पूछ लें।</p></details>
+    <details class="qa"><summary data-t="faq.3.q">पैसे देने से पहले क्या जाँचें?</summary><p data-t="faq.3.a">होटल या गाड़ी वाले का नाम, पता और पूरा किराया पूछ लें। बुकिंग की जानकारी लिखकर मँगवा लें।</p></details>
     <details class="qa"><summary data-t="faq.4.q">मेले के दिनों के लिए कब तक रिक्वेस्ट भेजें?</summary><p data-t="faq.4.a">जितना पहले हो सके। स्नान के दिनों में कमरे, टेंट और गाड़ियाँ जल्दी भर जाती हैं।</p></details>
-    <details class="qa"><summary data-t="faq.5.q">मेरा नाम और नंबर कहाँ जाता है?</summary><p data-t="faq.5.a">सिर्फ़ उस WhatsApp मैसेज में, जो आप खुद भेजते हैं। इस फ़ोन में सिर्फ़ रिक्वेस्ट का नंबर, सेवा और तारीख सेव रहती है, नाम या मोबाइल नंबर नहीं।</p></details>
+    <details class="qa"><summary data-t="faq.5.q">मेरी जानकारी कहाँ जाती है?</summary><p data-t="faq.5.a">आपका मैसेज WhatsApp के ज़रिए हमारी बुकिंग डेस्क को जाता है। इस फ़ोन में सिर्फ़ रिक्वेस्ट का नंबर, सेवा, तारीख और गिनती सेव रहती है। नाम, मोबाइल नंबर और आपकी लिखी बात सेव नहीं होती।</p></details>
   </div>
 </section>
 
@@ -221,12 +228,16 @@
         <span data-t="brand">प्रयाग यात्रा</span>
       </a>
       <p data-t="foot.about">प्रयागराज में रुकने और घूमने के लिए स्थानीय होटल, धर्मशाला, टेंट और गाड़ी वालों से जोड़ने वाली सेवा।</p>
-      <p data-t="foot.note">हर रिक्वेस्ट की पुष्टि सेवा देने वाला करता है। पुष्टि से पहले बुकिंग पक्की नहीं मानी जाएगी।</p>
+      <p data-t="foot.note">सिर्फ़ मैसेज भेजने से बुकिंग पक्की नहीं होती। होटल या गाड़ी वाले से पक्का कर लें।</p>
+    </div>
+    <div class="foot-contact" data-contact-box hidden>
+      <h2 class="foot-h" data-t="foot.contact">संपर्क</h2>
+      <ul class="contact-list" data-contact></ul>
     </div>
     <nav class="foot-links" aria-label="Prayag Yatra">
       <button class="linkish" type="button" id="footPartner" data-t="foot.partner">पार्टनर बनें</button>
-      <a href="privacy.html" data-t="foot.privacy">आपकी जानकारी</a>
-      <a href="credits.html" data-t="foot.credits">तस्वीरों का श्रेय</a>
+      <a href="privacy.html" data-keep data-t="foot.privacy">आपकी जानकारी</a>
+      <a href="credits.html" data-keep data-t="foot.credits">तस्वीरों का श्रेय</a>
     </nav>
   </div>
   <div class="wrap foot-end">&copy; <span id="year">2026</span> <span data-t="foot.rights">प्रयाग यात्रा</span></div>
@@ -256,62 +267,67 @@
       </fieldset>
 
       <fieldset class="fs" id="kindSet">
-        <legend class="lbl" data-t="bk.kind">किस तरह का?</legend>
+        <legend class="lbl" data-t="bk.kind">इनमें से चुनें</legend>
         <div class="chips" id="kindChips"></div>
       </fieldset>
 
       <div class="fs">
         <label class="lbl" for="bDate" data-t="f.date">कब?</label>
         <div class="date-row">
-          <input class="input" type="date" id="bDate" aria-describedby="errDate">
+          <input class="input" type="date" id="bDate" aria-describedby="bDateRead errDate">
           <button class="chip-btn" type="button" data-day="0" data-t="f.today">आज</button>
           <button class="chip-btn" type="button" data-day="1" data-t="f.tomorrow">कल</button>
         </div>
+        <p class="date-read" id="bDateRead" aria-live="polite"></p>
         <p class="err" id="errDate" hidden></p>
       </div>
 
       <div class="two">
         <div class="fs">
           <span class="lbl" data-people-label></span>
-          <div class="stepper" data-key="people">
-            <button class="step" type="button" data-step="-1" data-ta="bk.less">&minus;</button>
+          <div class="stepper" role="group" data-key="people">
+            <button class="step" type="button" data-step="-1">&minus;</button>
             <output class="step-val" data-val="people">2</output>
-            <button class="step" type="button" data-step="1" data-ta="bk.more">+</button>
+            <button class="step" type="button" data-step="1">+</button>
           </div>
         </div>
         <div class="fs" id="spanSet">
           <span class="lbl" data-span-label></span>
-          <div class="stepper" data-key="span">
-            <button class="step" type="button" data-step="-1" data-ta="bk.less">&minus;</button>
+          <div class="stepper" role="group" data-key="span">
+            <button class="step" type="button" data-step="-1">&minus;</button>
             <output class="step-val" data-val="span">1</output>
-            <button class="step" type="button" data-step="1" data-ta="bk.more">+</button>
+            <button class="step" type="button" data-step="1">+</button>
           </div>
         </div>
       </div>
 
       <div class="fs">
-        <label class="lbl" for="bName" data-t="bk.name">आपका नाम</label>
-        <input class="input" id="bName" autocomplete="name" maxlength="60" aria-describedby="errName">
-        <p class="err" id="errName" hidden></p>
+        <label class="lbl" for="bDetails" id="bDetailsLbl"></label>
+        <div class="chips chips-sug" id="sugChips"></div>
+        <textarea class="input" id="bDetails" rows="2" maxlength="200" dir="auto"></textarea>
       </div>
 
-      <div class="fs">
-        <label class="lbl" for="bDetails" data-t="bk.details">और कुछ बताना है? (ज़रूरी नहीं)</label>
-        <textarea class="input" id="bDetails" rows="2" maxlength="300"></textarea>
-      </div>
-
-      <div class="fs">
-        <label class="lbl" for="bAlt" data-t="bk.alt">दूसरा मोबाइल नंबर (ज़रूरी नहीं)</label>
-        <input class="input" id="bAlt" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="hintAlt errAlt">
-        <p class="hint" id="hintAlt" data-t="bk.alt.hint">तभी लिखें जब किसी और नंबर पर कॉल चाहिए।</p>
-        <p class="err" id="errAlt" hidden></p>
-      </div>
-
-      <p class="notice" data-nodesk hidden data-t="bk.nodesk">बुकिंग डेस्क का WhatsApp नंबर अभी जोड़ा नहीं गया है। भेजने पर WhatsApp में आपको खुद नंबर चुनना होगा।</p>
+      <details class="extra" id="bExtra">
+        <summary data-t="bk.extra">नाम या दूसरा नंबर जोड़ें</summary>
+        <div class="extra-body">
+          <div class="fs">
+            <label class="lbl" for="bName" data-t="bk.name">आपका नाम (ज़रूरी नहीं)</label>
+            <input class="input" id="bName" autocomplete="name" maxlength="60" dir="auto">
+          </div>
+          <div class="fs">
+            <label class="lbl" for="bAlt" data-t="bk.alt">दूसरा मोबाइल नंबर (ज़रूरी नहीं)</label>
+            <input class="input" id="bAlt" type="tel" inputmode="tel" maxlength="20" autocomplete="off" aria-describedby="hintAlt errAlt">
+            <p class="hint" id="hintAlt" data-t="bk.alt.hint">दूसरे नंबर पर कॉल चाहिए, तभी लिखें।</p>
+            <p class="err" id="errAlt" hidden></p>
+          </div>
+        </div>
+      </details>
     </div>
     <footer class="sheet-foot">
-      <button class="btn btn-wa" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 19z"/><path d="M9.5 8.5c0 3 2.5 5.5 5.5 5.5"/></svg><span data-t="bk.send">WhatsApp पर भेजें</span></button>
-      <p class="fine" data-t="bk.note">इससे WhatsApp खुलेगा। वहाँ Send दबाने पर ही रिक्वेस्ट पहुँचेगी।</p>
+      <p class="notice" data-nodesk hidden data-t="bk.nodesk">अभी बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp खुलेगा, पर किसे भेजना है यह आपको चुनना होगा।</p>
+      <button class="btn btn-wa" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 19z"/><path d="M9.5 8.5c0 3 2.5 5.5 5.5 5.5"/></svg><span data-t="bk.send">WhatsApp खोलें</span></button>
+      <a class="also-call call-link" href="tel:" hidden><span data-t="bk.call">या फ़ोन पर पूछें</span> <span data-call-number></span></a>
+      <p class="fine"><span data-t="bk.note">WhatsApp में मैसेज देख लें, फिर Send दबाएँ।</span> <a href="privacy.html" data-keep data-t="foot.privacy">आपकी जानकारी</a></p>
     </footer>
   </form>
 
@@ -321,11 +337,13 @@
       <button class="x" type="button" data-close data-ta="bk.close">&times;</button>
     </header>
     <div class="sheet-body">
-      <p data-t="done.body">वहाँ Send दबाएँ, तभी रिक्वेस्ट पहुँचेगी। आपका रिक्वेस्ट नंबर:</p>
+      <p id="doneBody"></p>
       <p class="ref" id="doneRef"></p>
+      <p class="notice" id="doneNoLink" hidden data-t="done.nolink">WhatsApp नहीं खुल सका। मैसेज कॉपी करके WhatsApp में भेज दें।</p>
       <div class="done-actions">
-        <a class="btn btn-wa" id="doneAgain" href="https://wa.me/" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 19z"/><path d="M9.5 8.5c0 3 2.5 5.5 5.5 5.5"/></svg><span data-t="done.again">WhatsApp दोबारा खोलें</span></a>
-        <a class="btn btn-line call-link" href="tel:" hidden data-t="bk.call">कॉल करके पूछें</a>
+        <a class="btn btn-wa" id="doneAgain" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 19z"/><path d="M9.5 8.5c0 3 2.5 5.5 5.5 5.5"/></svg><span data-t="done.again">WhatsApp फिर खोलें</span></a>
+        <button class="btn btn-line" type="button" id="doneCopy"></button>
+        <a class="also-call call-link" href="tel:" hidden><span data-t="bk.call">या फ़ोन पर पूछें</span> <span data-call-number></span></a>
         <button class="btn btn-line" type="button" data-close data-t="done.ok">ठीक है</button>
       </div>
     </div>
@@ -338,9 +356,10 @@
     <button class="x" type="button" data-close data-ta="bk.close">&times;</button>
   </header>
   <div class="sheet-body">
+    <p class="notice" data-nodesk hidden data-t="bk.nodesk">अभी बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp खुलेगा, पर किसे भेजना है यह आपको चुनना होगा।</p>
     <ul class="my-list" id="myList"></ul>
-    <p class="empty" id="myEmpty" hidden data-t="my.empty">इस फ़ोन से अभी कोई रिक्वेस्ट नहीं भेजी गई। दाम पूछकर शुरू करें।</p>
-    <p class="fine" data-t="my.note">यह सूची सिर्फ़ इसी फ़ोन में रहती है। इसमें नाम या नंबर सेव नहीं होता।</p>
+    <p class="empty" id="myEmpty" hidden data-t="my.empty">यहाँ अभी कोई रिक्वेस्ट सेव नहीं है।</p>
+    <p class="fine" data-t="my.note">यह सूची सिर्फ़ इसी फ़ोन में रहती है और यात्रा की तारीख निकलने पर अपने आप हट जाती है। मैसेज गया या नहीं, यह WhatsApp में देखें।</p>
   </div>
   <footer class="sheet-foot sheet-foot-row">
     <button class="btn btn-line" type="button" id="myClear" data-t="my.clear">सूची मिटाएँ</button>
@@ -366,23 +385,23 @@
         </div>
       </fieldset>
       <div class="fs">
-        <label class="lbl" for="pName" data-t="pt.name">दुकान या मालिक का नाम</label>
-        <input class="input" id="pName" autocomplete="organization" maxlength="80" aria-describedby="errPName">
+        <label class="lbl" for="pName" data-t="pt.name">कारोबार या मालिक का नाम</label>
+        <input class="input" id="pName" autocomplete="organization" maxlength="80" dir="auto" aria-describedby="errPName">
         <p class="err" id="errPName" hidden></p>
       </div>
       <div class="fs">
         <label class="lbl" for="pArea" data-t="pt.area">शहर या इलाका</label>
-        <input class="input" id="pArea" maxlength="60">
+        <input class="input" id="pArea" maxlength="60" dir="auto">
       </div>
       <div class="fs">
         <label class="lbl" for="pDetails" data-t="pt.details">थोड़ा और बताएँ (ज़रूरी नहीं)</label>
-        <textarea class="input" id="pDetails" rows="2" maxlength="300"></textarea>
+        <textarea class="input" id="pDetails" rows="2" maxlength="200" dir="auto"></textarea>
       </div>
-      <p class="notice" data-nodesk hidden data-t="bk.nodesk">बुकिंग डेस्क का WhatsApp नंबर अभी जोड़ा नहीं गया है। भेजने पर WhatsApp में आपको खुद नंबर चुनना होगा।</p>
     </div>
     <footer class="sheet-foot">
-      <button class="btn btn-wa" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 19z"/><path d="M9.5 8.5c0 3 2.5 5.5 5.5 5.5"/></svg><span data-t="pt.send">WhatsApp पर भेजें</span></button>
-      <p class="fine" data-t="bk.note">इससे WhatsApp खुलेगा। वहाँ Send दबाने पर ही रिक्वेस्ट पहुँचेगी।</p>
+      <p class="notice" data-nodesk hidden data-t="bk.nodesk">अभी बुकिंग डेस्क का नंबर नहीं जुड़ा है। WhatsApp खुलेगा, पर किसे भेजना है यह आपको चुनना होगा।</p>
+      <button class="btn btn-wa" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 19z"/><path d="M9.5 8.5c0 3 2.5 5.5 5.5 5.5"/></svg><span data-t="pt.send">WhatsApp खोलें</span></button>
+      <p class="fine"><span data-t="bk.note">WhatsApp में मैसेज देख लें, फिर Send दबाएँ।</span> <a href="privacy.html" data-keep data-t="foot.privacy">आपकी जानकारी</a></p>
     </footer>
   </form>
 </dialog>
